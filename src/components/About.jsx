@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import logoInversionesDosZetas from '../assets/logo-inversiones-dos-zetas.png';
+import logoCoordinadoraConstruccion from '../assets/logo-coordinadora-construccion.png';
+import logoZtzConstrucciones from '../assets/logo-ztz-construcciones.png';
 
 const environmentalPolicies = [
   {
@@ -57,8 +60,27 @@ const environmentalPolicies = [
   },
 ];
 
+const clientCompanies = [
+  {
+    name: 'Inversiones Dos Zetas S.A.S.',
+    logo: logoInversionesDosZetas,
+  },
+  {
+    name: 'Coordinadora de Construcción S.A.S.',
+    logo: logoCoordinadoraConstruccion,
+  },
+  {
+    name: 'ZTZ Construcciones S.A.S.',
+    logo: logoZtzConstrucciones,
+  },
+];
+
 export default function About() {
   const [expandedPolicy, setExpandedPolicy] = useState(null);
+  const [companyIndex, setCompanyIndex] = useState(0);
+
+  const previousCompany = () => setCompanyIndex((current) => Math.max(0, current - 1));
+  const nextCompany = () => setCompanyIndex((current) => Math.min(clientCompanies.length - 1, current + 1));
 
   return (
     <section id="nosotros" className="bg-white px-4 py-xl sm:px-6 lg:px-8 2xl:px-12">
@@ -144,6 +166,82 @@ export default function About() {
             <div className="rounded-lg bg-surface-container-high p-md shadow-sm">
               <p className="font-body-sm text-body-sm text-secondary">&quot;Implementaron un SG-SST claro y efectivo en tiempo récord.&quot;</p>
               <div className="mt-3 font-label-caps text-label-caps text-primary">— Dra. Paula Ríos</div>
+            </div>
+          </div>
+        </div>
+
+        <div className="border-t border-surface-variant pt-xl">
+          <h3 className="mb-md font-headline-sm text-headline-sm text-primary">
+            Empresas que confían en nosotros
+          </h3>
+          <div
+            role="region"
+            aria-label="Empresas que confían en nosotros"
+            aria-roledescription="carrusel"
+            className="mx-auto max-w-3xl"
+          >
+            <div className="relative">
+              <button
+                type="button"
+                aria-label="Empresa anterior"
+                onClick={previousCompany}
+                disabled={companyIndex === 0}
+                className="absolute left-0 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white text-primary shadow-md transition hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-industrial-orange"
+              >
+                <span className="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+              </button>
+
+              <div className="overflow-hidden">
+                <div
+                  aria-live="polite"
+                  className="flex transition-transform duration-500 ease-out"
+                  style={{ transform: `translateX(-${companyIndex * 100}%)` }}
+                >
+                  {clientCompanies.map((company, index) => (
+                    <div
+                      key={company.name}
+                      role="group"
+                      aria-roledescription="diapositiva"
+                      aria-label={`${index + 1} de ${clientCompanies.length}`}
+                      aria-hidden={index !== companyIndex}
+                      className="w-full flex-shrink-0 px-12"
+                    >
+                      <article className="flex min-h-40 items-center justify-center rounded-xl border border-surface-variant bg-white px-6 py-6 shadow-sm">
+                        <img
+                          src={company.logo}
+                          alt={`Logo de ${company.name}`}
+                          className="max-h-32 max-w-full object-contain"
+                        />
+                      </article>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                aria-label="Empresa siguiente"
+                onClick={nextCompany}
+                disabled={companyIndex === clientCompanies.length - 1}
+                className="absolute right-0 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white text-primary shadow-md transition hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-industrial-orange"
+              >
+                <span className="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+              </button>
+            </div>
+
+            <div className="mt-4 flex justify-center gap-2" role="group" aria-label="Seleccionar empresa">
+              {clientCompanies.map((company, index) => (
+                <button
+                  key={company.name}
+                  type="button"
+                  aria-label={`Mostrar ${company.name}`}
+                  aria-pressed={companyIndex === index}
+                  onClick={() => setCompanyIndex(index)}
+                  className={`h-2.5 w-2.5 rounded-full transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-industrial-orange ${
+                    companyIndex === index ? 'bg-industrial-orange' : 'bg-outline-variant hover:bg-primary'
+                  }`}
+                />
+              ))}
             </div>
           </div>
         </div>
