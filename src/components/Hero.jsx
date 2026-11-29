@@ -21,7 +21,7 @@ export function PortalHero({ id, title, description, image, srcSet, sizes, alt, 
         </div>
       </div>
       <div className="portal-hero-image">
-        <img src={image} srcSet={srcSet} sizes={sizes} alt={alt} fetchpriority="high" />
+        <img src={image} srcSet={srcSet} sizes={sizes} alt={alt} fetchPriority="high" />
       </div>
     </section>
   );

@@ -1,5 +1,5 @@
 import './components/portal.css';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import AppShell from './components/AppShell';
@@ -67,12 +67,24 @@ function Layout({ children, showFooter = true }) {
 }
 
 export default function App() {
-  const [routeKey, setRouteKey] = useState(getAppRouteKey);
-  const previousRouteRef = useRef('');
+  const [routeState, setRouteState] = useState(() => {
+    const routeKey = getAppRouteKey();
+    return {
+      routeKey,
+      previousRoute: isPolicyRoute(routeKey) ? '' : routeKey || 'hero',
+    };
+  });
+  const { routeKey, previousRoute } = routeState;
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    const onHashChange = () => setRouteKey(getAppRouteKey());
+    const onHashChange = () => {
+      const nextRouteKey = getAppRouteKey();
+      setRouteState((current) => ({
+        routeKey: nextRouteKey,
+        previousRoute: isPolicyRoute(nextRouteKey) ? current.previousRoute : nextRouteKey || 'hero',
+      }));
+    };
     window.addEventListener('hashchange', onHashChange);
     window.addEventListener('popstate', onHashChange);
     return () => {
@@ -80,10 +92,6 @@ export default function App() {
       window.removeEventListener('popstate', onHashChange);
     };
   }, []);
-
-  useEffect(() => {
-    if (!isPolicyRoute(routeKey)) previousRouteRef.current = routeKey || 'hero';
-  }, [routeKey]);
 
   useEffect(() => {
     if (routeKey === 'cotizador') return undefined;
@@ -133,7 +141,7 @@ export default function App() {
 
   const showFooter = !['consultar-proyecto', 'cotizador', 'login'].includes(routeKey);
   const closePolicy = () => {
-    window.location.hash = previousRouteRef.current || 'hero';
+    window.location.hash = previousRoute || 'hero';
   };
   const policyTitle = routeKey === 'politica-cookies'
     ? 'Política de cookies'
@@ -143,7 +151,7 @@ export default function App() {
     <Layout showFooter={showFooter}>
       <div hidden={isPolicyRoute(routeKey)}>
         {isPolicyRoute(routeKey)
-          ? previousRouteRef.current && renderPage(previousRouteRef.current)
+          ? previousRoute && renderPage(previousRoute)
           : renderPage(routeKey)}
       </div>
       {isPolicyRoute(routeKey) && (
