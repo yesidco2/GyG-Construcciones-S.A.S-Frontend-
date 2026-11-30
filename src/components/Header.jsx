@@ -126,10 +126,15 @@ export default function Header() {
         
         {/* COLUMNA IZQUIERDA: LOGO (Ancho proporcional para balancear el centro) */}
         <div className="flex items-center gap-xs shrink-0 min-w-[180px]">
-          <a href="#hero" className="flex items-center gap-xs hover:opacity-80 transition-opacity">
-            <span className="material-symbols-outlined text-industrial-orange" style={{ fontSize: 32 }}>
-              foundation
-            </span>
+          <a href="#hero" className="flex items-center gap-xs hover:opacity-80 transition-opacity" aria-label="G&G Construcciones, ir al inicio">
+            <img
+              src="/gyg-mark.svg"
+              alt=""
+              aria-hidden="true"
+              className="h-9 w-9 shrink-0 object-contain"
+              width="36"
+              height="36"
+            />
             <span className="font-headline-md text-headline-md font-bold tracking-tight">G&G</span>
           </a>
         </div>
