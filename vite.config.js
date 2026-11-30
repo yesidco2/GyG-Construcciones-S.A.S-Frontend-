@@ -92,7 +92,7 @@ export default defineConfig(({ mode, command }) => {
   }
 
   return {
-    base: '/GG-WEB/',
+    base: env.VERCEL === '1' ? '/' : '/GG-WEB/',
     plugins: [react(), securityMetadataPlugin(apiOrigin, supabaseOrigin)],
     server: {
       headers: {
