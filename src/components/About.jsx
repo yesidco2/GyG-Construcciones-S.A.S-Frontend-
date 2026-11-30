@@ -188,7 +188,7 @@ export default function About() {
                 disabled={companyIndex === 0}
                 className="absolute left-0 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white text-primary shadow-md transition hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-industrial-orange"
               >
-                <span className="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+                <span className="material-symbols-outlined w-6 overflow-hidden text-center" aria-hidden="true">chevron_left</span>
               </button>
 
               <div className="overflow-hidden">
@@ -225,11 +225,11 @@ export default function About() {
                 disabled={companyIndex === clientCompanies.length - 1}
                 className="absolute right-0 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white text-primary shadow-md transition hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-industrial-orange"
               >
-                <span className="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+                <span className="material-symbols-outlined w-6 overflow-hidden text-center" aria-hidden="true">chevron_right</span>
               </button>
             </div>
 
-            <div className="mt-4 flex justify-center gap-2" role="group" aria-label="Seleccionar empresa">
+            <div className="mt-2 flex flex-wrap justify-center gap-1" role="group" aria-label="Seleccionar empresa">
               {clientCompanies.map((company, index) => (
                 <button
                   key={company.name}
@@ -237,10 +237,12 @@ export default function About() {
                   aria-label={`Mostrar ${company.name}`}
                   aria-pressed={companyIndex === index}
                   onClick={() => setCompanyIndex(index)}
-                  className={`h-2.5 w-2.5 rounded-full transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-industrial-orange ${
-                    companyIndex === index ? 'bg-industrial-orange' : 'bg-outline-variant hover:bg-primary'
-                  }`}
-                />
+                  className="grid h-9 w-9 place-items-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-industrial-orange"
+                >
+                  <span aria-hidden="true" className={`h-2.5 w-2.5 rounded-full transition-colors ${
+                    companyIndex === index ? 'bg-industrial-orange' : 'bg-outline-variant'
+                  }`} />
+                </button>
               ))}
             </div>
           </div>

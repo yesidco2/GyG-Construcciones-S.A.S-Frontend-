@@ -55,19 +55,19 @@ export default function PolicyDialog({ title, onClose, children }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="policy-dialog-title"
-        className="relative mx-auto max-h-[70vh] w-full max-w-3xl overflow-hidden rounded-2xl bg-surface shadow-2xl print:static print:mx-0 print:max-h-none print:max-w-none print:overflow-visible print:rounded-none print:bg-white print:shadow-none"
+        className="relative mx-auto max-h-[calc(100dvh-1rem)] w-full max-w-3xl overflow-hidden rounded-xl bg-surface shadow-2xl sm:max-h-[80dvh] sm:rounded-2xl print:static print:mx-0 print:max-h-none print:max-w-none print:overflow-visible print:rounded-none print:bg-white print:shadow-none"
       >
         <div
           id="policy-dialog-content"
-          className="max-h-[70vh] overflow-y-auto print:static print:max-h-none print:overflow-visible"
+          className="max-h-[calc(100dvh-1rem)] overflow-y-auto overscroll-contain sm:max-h-[80dvh] print:static print:max-h-none print:overflow-visible"
         >
-          <div className="policy-dialog-header sticky top-0 z-10 flex items-center justify-between border-b border-surface-variant bg-white px-4 py-3 print:hidden">
+          <div className="policy-dialog-header sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-surface-variant bg-white px-3 py-2 sm:px-4 sm:py-3 print:hidden">
             <h2 id="policy-dialog-title" className="font-headline-sm text-headline-sm text-primary">{title}</h2>
             <button
               ref={closeButtonRef}
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-surface-variant px-3 py-2 font-semibold text-primary hover:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-industrial-orange"
+              className="min-h-11 shrink-0 rounded-lg border border-surface-variant px-3 py-2 font-semibold text-primary hover:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-industrial-orange"
             >
               Cerrar
             </button>

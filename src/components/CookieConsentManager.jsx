@@ -135,11 +135,21 @@ export default function CookieConsentManager() {
   const [preferencesOpen, setPreferencesOpen] = useState(false);
   const [confirmation, setConfirmation] = useState('');
   const triggerRef = useRef(null);
+  const bannerRef = useRef(null);
   const showBanner = !hasDecision;
 
   useEffect(() => {
-    document.documentElement.classList.toggle('cookie-banner-visible', showBanner);
-    return () => document.documentElement.classList.remove('cookie-banner-visible');
+    const banner = bannerRef.current;
+    if (!banner) return undefined;
+    const page = document.documentElement;
+    const updateOffset = () => page.style.setProperty('--cookie-banner-height', `${Math.ceil(banner.getBoundingClientRect().height)}px`);
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(updateOffset);
+    updateOffset();
+    observer?.observe(banner);
+    return () => {
+      observer?.disconnect();
+      page.style.removeProperty('--cookie-banner-height');
+    };
   }, [showBanner]);
 
   useEffect(() => {
@@ -179,8 +189,9 @@ export default function CookieConsentManager() {
     <>
       {showBanner && (
         <section
+          ref={bannerRef}
           aria-label="Aviso de cookies"
-          className="fixed inset-x-0 bottom-0 z-[70] border-t border-white/20 bg-primary px-4 py-4 text-white shadow-2xl sm:px-6 print:hidden"
+          className="fixed inset-x-0 bottom-0 z-[70] max-h-[55dvh] overflow-y-auto border-t border-white/20 bg-primary px-4 pt-3 pb-[max(.75rem,env(safe-area-inset-bottom))] text-white shadow-2xl sm:px-6 sm:py-4 print:hidden"
         >
           <div className="mx-auto max-w-container-max">
             <p className="text-sm leading-relaxed">{COOKIE_NOTICE}</p>
