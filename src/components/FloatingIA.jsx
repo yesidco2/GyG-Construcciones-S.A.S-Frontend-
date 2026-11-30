@@ -201,7 +201,7 @@ export default function FloatingIA() {
         <div className="mb-2 w-80 max-w-[calc(100vw-2rem)] sm:w-96 overflow-hidden rounded-lg border border-surface-variant bg-white shadow-lg">
           <div ref={panel} tabIndex={-1} role="dialog" aria-label="Asistente de G&G"
             onKeyDown={event => { if (event.key === 'Escape') closeChat(); }}
-            className="overflow-y-auto flex flex-col h-[480px] max-h-[70dvh]">
+            className="portal-chat-panel flex h-[480px] flex-col overflow-y-auto">
             {/* Encabezado */}
             <div className="flex items-center justify-between bg-primary p-3 text-white">
               <div className="flex items-center gap-2">

@@ -433,7 +433,7 @@ export default function EngineerDashboard({ currentUser, onLogout }) {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 self-stretch md:self-auto">
+          <div className="grid grid-cols-2 items-stretch gap-2 self-stretch md:flex md:flex-wrap md:items-center md:self-auto">
             <a
               href="#consultar-proyecto"
               className="flex-1 md:flex-none px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-sm font-semibold text-white transition-all flex items-center justify-center gap-1.5 shadow-sm"
