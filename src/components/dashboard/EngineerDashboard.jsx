@@ -386,19 +386,19 @@ export default function EngineerDashboard({ currentUser, onLogout }) {
       <div className="portal-dashboard-hero text-white relative overflow-hidden">
         
         <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div className="flex items-center gap-4">
-            <div className="relative">
+          <div className="flex min-w-0 items-start gap-3 sm:items-center sm:gap-4">
+            <div className="relative h-14 w-14 shrink-0 sm:h-20 sm:w-20">
               {avatar ? (
                 <img
                   src={avatar}
                   alt={currentUser.name || 'Foto de perfil'}
-                  className="h-16 w-16 rounded-2xl border-2 border-industrial-orange object-cover shadow-md sm:h-20 sm:w-20"
+                  className="h-full w-full rounded-2xl border-2 border-industrial-orange object-cover shadow-md"
                 />
               ) : (
                 <div
                   role="img"
                   aria-label="Foto de perfil predeterminada"
-                  className="flex h-16 w-16 items-end justify-center overflow-hidden rounded-2xl border-2 border-industrial-orange bg-[#e4e6eb] shadow-md sm:h-20 sm:w-20"
+                  className="flex h-full w-full items-end justify-center overflow-hidden rounded-2xl border-2 border-industrial-orange bg-[#e4e6eb] shadow-md"
                 >
                   <svg viewBox="0 0 64 64" aria-hidden="true" className="h-[90%] w-[90%] text-[#65676b]">
                     <circle cx="32" cy="21" r="13" fill="currentColor" />
@@ -413,8 +413,8 @@ export default function EngineerDashboard({ currentUser, onLogout }) {
               </span>
             </div>
 
-            <div>
-              <div className="flex items-center gap-2">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <span className="inline-block px-2.5 py-0.5 rounded-full bg-industrial-orange/20 text-orange-300 font-label-caps text-label-caps uppercase font-bold tracking-wider">
                   {currentUser?.role || 'Ingeniero / Administrador'}
                 </span>
@@ -1175,7 +1175,7 @@ export default function EngineerDashboard({ currentUser, onLogout }) {
 
       {trackingCodeModal && (
         <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-label="Código de seguimiento generado">
-          <div className="w-full max-w-md rounded-2xl border border-surface-variant bg-white p-6 shadow-2xl">
+          <div className="max-h-[calc(100dvh-2rem)] w-full min-w-0 max-w-md overflow-y-auto rounded-2xl border border-surface-variant bg-white p-4 shadow-2xl sm:p-6">
             <div className="flex items-center gap-2 text-industrial-orange">
               <span className="material-symbols-outlined">key</span>
               <h3 className="font-headline-sm text-headline-sm text-primary">Código de seguimiento generado</h3>
@@ -1183,7 +1183,7 @@ export default function EngineerDashboard({ currentUser, onLogout }) {
             <p className="mt-3 text-sm text-secondary">
               El código seguirá vigente hasta que lo regeneres. Cópialo ahora y compártelo por un canal privado.
             </p>
-            <div className="mt-4 rounded-lg border border-surface-variant bg-surface p-3 text-center font-mono font-bold text-primary">
+            <div className="mt-4 select-all rounded-lg border border-surface-variant bg-surface p-3 text-center font-mono text-sm font-bold text-primary [overflow-wrap:anywhere] sm:text-base">
               {trackingCodeModal}
             </div>
             <button
