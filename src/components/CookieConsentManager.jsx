@@ -50,80 +50,82 @@ function PreferenceDialog({ categories, onClose, onSave }) {
 
   return (
     <div
-      className="fixed inset-0 z-[80] flex items-end justify-center bg-primary/60 p-0 sm:items-center sm:p-4"
+      className="fixed inset-0 z-[80] flex items-end justify-center bg-primary/60 p-0 sm:items-center sm:p-4 print:hidden"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <section
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="cookie-preferences-title"
-        className="max-h-[90vh] w-full overflow-y-auto rounded-t-2xl bg-white p-5 text-on-surface shadow-2xl sm:max-w-xl sm:rounded-2xl sm:p-7"
-      >
-        <h2
-          id="cookie-preferences-title"
-          ref={titleRef}
-          tabIndex="-1"
-          className="font-headline-sm text-2xl font-bold text-primary focus:outline-none"
+      <div className="w-full overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:max-w-xl sm:rounded-2xl">
+        <section
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="cookie-preferences-title"
+          className="max-h-[90dvh] overflow-y-auto p-5 text-on-surface sm:p-7"
         >
-          Preferencias de cookies
-        </h2>
-        <p className="mt-2 text-sm text-secondary">
-          Elige si autorizas el uso de cookies de analítica. Las necesarias permanecen activas para que el sitio funcione.
-        </p>
-
-        <div className="mt-6 space-y-4">
-          <div className="rounded-lg border border-outline-variant p-4">
-            <div className="flex items-center justify-between gap-4">
-              <h3 className="font-semibold text-primary">Necesarias</h3>
-              <input
-                type="checkbox"
-                checked
-                disabled
-                aria-label="Cookies necesarias, siempre activas"
-                className="h-5 w-5 accent-industrial-orange"
-              />
-            </div>
-            <p className="mt-2 text-sm text-secondary">
-              Permiten funciones esenciales del sitio, conservar la decisión de consentimiento y mantener la sesión segura.
-            </p>
-          </div>
-          <div className="rounded-lg border border-outline-variant p-4">
-            <div className="flex items-center justify-between gap-4">
-              <label htmlFor="cookie-analytics" className="font-semibold text-primary">Analítica</label>
-              <input
-                id="cookie-analytics"
-                type="checkbox"
-                checked={analytics}
-                onChange={(event) => setAnalytics(event.target.checked)}
-                className="h-5 w-5 accent-industrial-orange focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-industrial-orange"
-              />
-            </div>
-            <p className="mt-2 text-sm text-secondary">
-              Esta categoría está reservada para medir el uso del sitio. Actualmente no hay herramientas de analítica configuradas.
-            </p>
-          </div>
-        </div>
-
-        <div className="mt-6 grid gap-3 sm:grid-cols-2">
-          <button
-            type="button"
-            onClick={() => onSave(analytics)}
-            className="rounded-lg border-2 border-primary bg-primary px-4 py-3 text-center font-semibold text-white hover:bg-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-industrial-orange"
+          <h2
+            id="cookie-preferences-title"
+            ref={titleRef}
+            tabIndex="-1"
+            className="font-headline-md text-headline-md text-primary focus:outline-none"
           >
-            Guardar preferencias
-          </button>
-          <button
-            type="button"
-            onClick={() => onSave(false)}
-            className="rounded-lg border-2 border-primary bg-white px-4 py-3 text-center font-semibold text-primary hover:bg-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-industrial-orange"
-          >
-            Rechazar no esenciales
-          </button>
-        </div>
-      </section>
+            Preferencias de cookies
+          </h2>
+          <p className="mt-2 text-sm text-secondary">
+            Elige si autorizas el uso de cookies de analítica. Las necesarias permanecen activas para que el sitio funcione.
+          </p>
+
+          <div className="mt-6 space-y-4">
+            <div className="rounded-lg border border-outline-variant p-4">
+              <div className="flex items-center justify-between gap-4">
+                <h3 className="font-semibold text-primary">Necesarias</h3>
+                <input
+                  type="checkbox"
+                  checked
+                  disabled
+                  aria-label="Cookies necesarias, siempre activas"
+                  className="h-5 w-5 accent-industrial-orange"
+                />
+              </div>
+              <p className="mt-2 text-sm text-secondary">
+                Permiten funciones esenciales del sitio, conservar la decisión de consentimiento y mantener la sesión segura.
+              </p>
+            </div>
+            <div className="rounded-lg border border-outline-variant p-4">
+              <div className="flex items-center justify-between gap-4">
+                <label htmlFor="cookie-analytics" className="font-semibold text-primary">Analítica</label>
+                <input
+                  id="cookie-analytics"
+                  type="checkbox"
+                  checked={analytics}
+                  onChange={(event) => setAnalytics(event.target.checked)}
+                  className="h-5 w-5 accent-industrial-orange focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-industrial-orange"
+                />
+              </div>
+              <p className="mt-2 text-sm text-secondary">
+                Esta categoría está reservada para medir el uso del sitio. Actualmente no hay herramientas de analítica configuradas.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-6 grid gap-3 sm:grid-cols-2">
+            <button
+              type="button"
+              onClick={() => onSave(analytics)}
+              className="rounded-lg border-2 border-primary bg-primary px-4 py-3 text-center font-semibold text-white hover:bg-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-industrial-orange"
+            >
+              Guardar preferencias
+            </button>
+            <button
+              type="button"
+              onClick={() => onSave(false)}
+              className="rounded-lg border-2 border-primary bg-white px-4 py-3 text-center font-semibold text-primary hover:bg-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-industrial-orange"
+            >
+              Rechazar no esenciales
+            </button>
+          </div>
+        </section>
+      </div>
     </div>
   );
 }
@@ -133,11 +135,21 @@ export default function CookieConsentManager() {
   const [preferencesOpen, setPreferencesOpen] = useState(false);
   const [confirmation, setConfirmation] = useState('');
   const triggerRef = useRef(null);
+  const bannerRef = useRef(null);
   const showBanner = !hasDecision;
 
   useEffect(() => {
-    document.documentElement.classList.toggle('cookie-banner-visible', showBanner);
-    return () => document.documentElement.classList.remove('cookie-banner-visible');
+    const banner = bannerRef.current;
+    if (!banner) return undefined;
+    const page = document.documentElement;
+    const updateOffset = () => page.style.setProperty('--cookie-banner-height', `${Math.ceil(banner.getBoundingClientRect().height)}px`);
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(updateOffset);
+    updateOffset();
+    observer?.observe(banner);
+    return () => {
+      observer?.disconnect();
+      page.style.removeProperty('--cookie-banner-height');
+    };
   }, [showBanner]);
 
   useEffect(() => {
@@ -155,28 +167,31 @@ export default function CookieConsentManager() {
       const target = triggerRef.current?.isConnected
         ? triggerRef.current
         : document.querySelector('[data-cookie-preferences-trigger]');
-      target?.focus?.();
+      target?.focus?.({ preventScroll: true });
     });
   }, []);
 
-  const savePreferences = (analytics) => {
+  const savePreferences = (analytics, restoreFocus = false) => {
     save(analytics);
     setPreferencesOpen(false);
     setConfirmation('Tus preferencias de cookies se guardaron.');
-    requestAnimationFrame(() => {
-      const target = triggerRef.current?.isConnected
-        ? triggerRef.current
-        : document.querySelector('[data-cookie-preferences-trigger]');
-      target?.focus?.();
-    });
+    if (restoreFocus) {
+      requestAnimationFrame(() => {
+        const target = triggerRef.current?.isConnected
+          ? triggerRef.current
+          : document.querySelector('[data-cookie-preferences-trigger]');
+        target?.focus?.({ preventScroll: true });
+      });
+    }
   };
 
   return (
     <>
       {showBanner && (
         <section
+          ref={bannerRef}
           aria-label="Aviso de cookies"
-          className="fixed inset-x-0 bottom-0 z-[70] border-t border-white/20 bg-primary px-4 py-4 text-white shadow-2xl sm:px-6"
+          className="fixed inset-x-0 bottom-0 z-[70] max-h-[55dvh] overflow-y-auto border-t border-white/20 bg-primary px-4 pt-3 pb-[max(.75rem,env(safe-area-inset-bottom))] text-white shadow-2xl sm:px-6 sm:py-4 print:hidden"
         >
           <div className="mx-auto max-w-container-max">
             <p className="text-sm leading-relaxed">{COOKIE_NOTICE}</p>
@@ -213,7 +228,7 @@ export default function CookieConsentManager() {
         <PreferenceDialog
           categories={categories}
           onClose={closePreferences}
-          onSave={savePreferences}
+          onSave={(analytics) => savePreferences(analytics, true)}
         />
       )}
       <p className="sr-only" role="status" aria-live="polite">{confirmation}</p>

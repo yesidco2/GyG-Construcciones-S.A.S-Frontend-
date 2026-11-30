@@ -20,11 +20,20 @@ function PolicyHeading({ children, ...props }) {
     <h2
       {...props}
       id={sectionNumber ? `section-${sectionNumber}` : undefined}
-      className="mb-3 mt-8 scroll-mt-24 font-headline-sm text-xl font-bold text-primary"
+      className="mb-3 mt-8 scroll-mt-24 font-headline-sm text-headline-sm text-primary"
     >
       {children}
     </h2>
   );
+}
+
+function printPolicy() {
+  const dialog = document.getElementById('policy-dialog-content');
+  const dialogContainer = document.getElementById('policy-dialog-scroll-container');
+  if (dialog) dialog.scrollTop = 0;
+  if (dialogContainer) dialogContainer.scrollTop = 0;
+  window.scrollTo(0, 0);
+  window.print();
 }
 
 export default function PrivacyPolicyPage() {
@@ -39,13 +48,13 @@ export default function PrivacyPolicyPage() {
       <main
         id="policy-content"
         tabIndex="-1"
-        className="min-h-screen bg-surface px-4 py-xl pt-24 focus:outline-none sm:px-6 lg:px-8"
+        className="min-h-screen bg-surface px-4 py-xl pt-24 focus:outline-none sm:px-6 lg:px-8 print:min-h-0 print:bg-white print:px-0 print:py-0 print:pt-0"
       >
         <article className="mx-auto max-w-6xl rounded-2xl border border-surface-variant bg-white p-6 shadow-sm print:max-w-none print:border-0 print:p-0 print:shadow-none md:p-10">
           <p className="font-label-caps text-label-caps uppercase tracking-[0.2em] text-industrial-orange">
             Protección de datos personales
           </p>
-          <h1 className="mt-2 font-headline-xl text-headline-xl text-primary">
+          <h1 className="mt-2 font-headline-xl text-headline-xl-mobile md:text-headline-xl text-primary">
             Política de tratamiento de datos personales
           </h1>
           <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-2 font-body-md text-body-md text-secondary">
@@ -63,7 +72,7 @@ export default function PrivacyPolicyPage() {
             aria-label="Índice de la política"
             className="mt-8 rounded-xl border border-surface-variant bg-surface-container-low p-5"
           >
-            <h2 className="font-headline-sm text-lg font-bold text-primary">Índice</h2>
+            <h2 className="font-headline-sm text-headline-sm text-primary">Índice</h2>
             <ol className="mt-3 grid gap-2 sm:grid-cols-2">
               {policySections.map((section) => (
                 <li key={section.id}>
@@ -78,18 +87,18 @@ export default function PrivacyPolicyPage() {
             </ol>
           </nav>
 
-          <div className="mt-8 max-w-[75ch] text-secondary [&_a]:text-on-primary-fixed-variant [&_a]:underline [&_a]:underline-offset-2 [&_li]:my-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:my-4 [&_strong]:font-semibold [&_table]:w-full [&_td]:border [&_td]:border-outline-variant [&_td]:p-2 [&_th]:border [&_th]:border-outline-variant [&_th]:bg-surface-container-low [&_th]:p-2 [&_ul]:list-disc [&_ul]:pl-6">
+          <div className="mt-8 max-w-[75ch] text-secondary print:max-w-none [&_a]:text-on-primary-fixed-variant [&_a]:underline [&_a]:underline-offset-2 [&_li]:my-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:my-4 [&_strong]:font-semibold [&_table]:w-full [&_td]:border [&_td]:border-outline-variant [&_td]:p-2 [&_th]:border [&_th]:border-outline-variant [&_th]:bg-surface-container-low [&_th]:p-2 [&_ul]:list-disc [&_ul]:pl-6">
             <ReactMarkdown
               remarkPlugins={[remarkGfm]}
               components={{
                 h1: ({ children }) => (
-                  <h2 className="mb-3 mt-8 font-headline-sm text-xl font-bold text-primary">
+                  <h2 className="mb-3 mt-8 font-headline-sm text-headline-sm text-primary">
                     {children}
                   </h2>
                 ),
                 h2: PolicyHeading,
                 table: ({ children }) => (
-                  <div className="my-6 overflow-x-auto">
+                  <div className="my-6 overflow-x-auto print:overflow-visible">
                     <table>{children}</table>
                   </div>
                 ),
@@ -108,7 +117,7 @@ export default function PrivacyPolicyPage() {
             </a>
             <button
               type="button"
-              onClick={() => window.print()}
+              onClick={printPolicy}
               className="rounded-lg bg-primary px-4 py-3 font-semibold text-white hover:bg-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-industrial-orange"
             >
               Imprimir / guardar en PDF

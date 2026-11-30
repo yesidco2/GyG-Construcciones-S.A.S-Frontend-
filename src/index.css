@@ -2,8 +2,13 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  font-family: 'Inter', sans-serif;
+@layer base {
+  body { @apply font-body-md text-body-md; }
+  h1, h2, h3 { @apply font-headline-sm; text-wrap: balance; }
+  label, legend { @apply text-sm; }
+  :where(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea) {
+    @apply font-body-md text-body-md;
+  }
 }
 
 html {
@@ -11,9 +16,89 @@ html {
   scroll-padding-top: 5rem;
 }
 
+html.login-hide-scrollbar,
+html:has(:not([hidden]) > .portal-consult[data-awaiting-code]) {
+  scrollbar-width: none;
+}
+
+html.login-hide-scrollbar::-webkit-scrollbar,
+html:has(:not([hidden]) > .portal-consult[data-awaiting-code])::-webkit-scrollbar {
+  display: none;
+}
+
 body {
   margin: 0;
   overflow-x: hidden;
+}
+
+#policy-dialog-content {
+  scrollbar-color: #9ca3af transparent;
+  scrollbar-width: thin;
+}
+
+#policy-dialog-content::-webkit-scrollbar {
+  width: 12px;
+}
+
+#policy-dialog-content::-webkit-scrollbar-track {
+  margin-block: 14px;
+  background: transparent;
+}
+
+#policy-dialog-content::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 9999px;
+  background: #9ca3af;
+  background-clip: content-box;
+}
+
+@media print {
+  html,
+  body,
+  #root {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+
+  #policy-dialog-scroll-container,
+  #policy-dialog-frame,
+  #policy-dialog-content {
+    position: static !important;
+    inset: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: #fff !important;
+    box-shadow: none !important;
+  }
+
+  #policy-dialog-content .policy-dialog-header,
+  header,
+  footer,
+  [aria-label="Aviso de cookies"],
+  [aria-label="Preferencias de cookies"] {
+    display: none !important;
+  }
+
+  #policy-dialog-content #policy-content {
+    min-height: 0 !important;
+    padding: 0 !important;
+  }
+
+  #policy-dialog-content article {
+    width: 100% !important;
+    max-width: none !important;
+  }
 }
 
 .scroll-reveal {
@@ -261,16 +346,7 @@ body {
 .animate-scale-in {
   animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
-@media (max-width: 640px) {
-  .cookie-banner-visible .cookie-floating-chat,
-  .cookie-banner-visible .cookie-floating-whatsapp {
-    bottom: 13rem;
-  }
-}
-
-@media (min-width: 641px) {
-  .cookie-banner-visible .cookie-floating-chat,
-  .cookie-banner-visible .cookie-floating-whatsapp {
-    bottom: 11rem;
-  }
+.cookie-floating-chat,
+.cookie-floating-whatsapp {
+  bottom: max(calc(var(--cookie-banner-height, 0px) + .75rem), calc(1rem + env(safe-area-inset-bottom)));
 }

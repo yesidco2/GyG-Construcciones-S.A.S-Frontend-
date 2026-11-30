@@ -1,6 +1,5 @@
 import { useEffect, useState, useRef } from 'react';
 import getAppRouteKey from '../utils/appRoute';
-import { POLICY_URL } from '../config/privacy';
 
 const homeSections = [
   { id: 'hero', label: 'Inicio', icon: 'home', description: 'Conoce G&G Construcciones y nuestra experiencia.' },
@@ -122,15 +121,20 @@ export default function Header() {
   const isConsultProjectActive = currentRoute === 'consultar-proyecto';
 
   return (
-    <header className="fixed top-0 w-full z-50 bg-primary shadow-md shadow-primary/10 select-none">
+    <header className="portal-header fixed top-0 w-full z-50 bg-primary select-none print:hidden">
       <div className="mx-auto flex h-16 max-w-container-max items-center justify-between px-4 text-on-primary sm:px-6 lg:px-8 2xl:px-12">
         
         {/* COLUMNA IZQUIERDA: LOGO (Ancho proporcional para balancear el centro) */}
         <div className="flex items-center gap-xs shrink-0 min-w-[180px]">
-          <a href="#hero" className="flex items-center gap-xs hover:opacity-80 transition-opacity">
-            <span className="material-symbols-outlined text-industrial-orange" style={{ fontSize: 32 }}>
-              foundation
-            </span>
+          <a href="#hero" className="flex items-center gap-xs hover:opacity-80 transition-opacity" aria-label="G&G Construcciones, ir al inicio">
+            <img
+              src="/gyg-mark.svg"
+              alt=""
+              aria-hidden="true"
+              className="h-9 w-9 shrink-0 object-contain"
+              width="36"
+              height="36"
+            />
             <span className="font-headline-md text-headline-md font-bold tracking-tight">G&G</span>
           </a>
         </div>
@@ -167,7 +171,7 @@ export default function Header() {
                 className="absolute top-full left-1/2 -translate-x-1/2 mt-3 w-[660px] max-w-[calc(100vw-2rem)] bg-white text-on-surface rounded-2xl shadow-2xl border border-surface-variant p-6 z-50 animate-in fade-in zoom-in-95 duration-200"
               >
                 <div>
-                  <p className="mb-3 text-[11px] font-bold uppercase tracking-wider text-secondary">
+                  <p className="mb-3 text-label-caps font-bold uppercase tracking-wider text-secondary">
                     Áreas y Ecosistema
                   </p>
                   <nav aria-label="Secciones de Inicio" className="grid gap-2 sm:grid-cols-2">
@@ -188,7 +192,7 @@ export default function Header() {
                               arrow_forward
                             </span>
                           </h4>
-                          <p className="mt-0.5 text-xs leading-snug text-secondary">{section.description}</p>
+                          <p className="mt-0.5 text-sm leading-snug text-secondary">{section.description}</p>
                         </div>
                       </a>
                     ))}
@@ -223,7 +227,7 @@ export default function Header() {
                 className="absolute left-1/2 top-full z-50 mt-3 w-[660px] max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl border border-surface-variant bg-white p-6 text-on-surface shadow-2xl animate-in fade-in zoom-in-95 duration-200"
               >
                 <div>
-                  <p className="mb-3 text-[11px] font-bold uppercase tracking-wider text-secondary">
+                  <p className="mb-3 text-label-caps font-bold uppercase tracking-wider text-secondary">
                     Áreas y Ecosistema
                   </p>
                   <nav aria-label="Secciones de Gestión SST" className="grid gap-2 sm:grid-cols-2">
@@ -244,7 +248,7 @@ export default function Header() {
                               arrow_forward
                             </span>
                           </h4>
-                          <p className="mt-0.5 text-xs leading-snug text-secondary">{section.description}</p>
+                          <p className="mt-0.5 text-sm leading-snug text-secondary">{section.description}</p>
                         </div>
                       </a>
                     ))}
@@ -280,8 +284,9 @@ export default function Header() {
         <div className="hidden min-w-[180px] shrink-0 items-center justify-end xl:flex">
           {/* 5. SOLICITAR COTIZACIÓN */}
           <a
-            className="bg-industrial-orange text-white px-md py-xs rounded-lg hover:scale-95 transition-transform font-label-caps text-label-caps"
-            href="#contacto"
+            className="inline-flex min-h-11 items-center rounded-lg bg-industrial-orange px-5 font-semibold text-white transition-colors hover:bg-[#963e00]"
+            href="#cotizador"
+            aria-current={currentRoute === 'cotizador' ? 'page' : undefined}
           >
             Solicitar Cotización
           </a>
@@ -331,7 +336,7 @@ export default function Header() {
                       key={section.id}
                       href={`#${section.id}`}
                       onClick={closeMenu}
-                      className="block py-1 text-xs text-white/80 hover:text-white"
+                      className="block py-1 text-sm text-white/80 hover:text-white"
                     >
                       {section.label}
                     </a>
@@ -361,7 +366,7 @@ export default function Header() {
                       key={section.id}
                       href={`#${section.id}`}
                       onClick={closeMenu}
-                      className="block py-1 text-xs text-white/80 hover:text-white"
+                      className="block py-1 text-sm text-white/80 hover:text-white"
                     >
                       {section.label}
                     </a>
@@ -383,14 +388,6 @@ export default function Header() {
               Consultar Proyecto
             </a>
 
-            <a
-              href={POLICY_URL}
-              onClick={closeMenu}
-              className="block py-1 font-body-sm text-body-sm text-on-primary opacity-90 hover:opacity-100"
-            >
-              Política de tratamiento de datos
-            </a>
-
             {/* 4. LOGIN QUE REALIZASTE */}
             <a
               href="#login"
@@ -403,8 +400,9 @@ export default function Header() {
 
             {/* 5. SOLICITAR COTIZACIÓN */}
             <a
-              href="#contacto"
+              href="#cotizador"
               onClick={closeMenu}
+              aria-current={currentRoute === 'cotizador' ? 'page' : undefined}
               className="block bg-industrial-orange text-white px-md py-xs rounded-lg font-label-caps text-label-caps text-center"
             >
               Solicitar Cotización

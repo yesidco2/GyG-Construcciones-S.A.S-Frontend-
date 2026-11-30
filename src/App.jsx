@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import './components/portal.css';
+import { useEffect, useState } from 'react';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import AppShell from './components/AppShell';
@@ -13,6 +14,7 @@ import VerifyEmailPage from './pages/VerifyEmailPage';
 import getAppRouteKey from './utils/appRoute';
 import PolicyDialog from './components/PolicyDialog';
 import InduccionTrabajadorPage from './pages/InduccionTrabajadorPage';
+import QuotePage from './pages/QuotePage';
 
 const policyRoutes = ['politica-cookies', 'politica-datos', 'policy-content'];
 
@@ -33,6 +35,8 @@ function renderPage(routeKey) {
       return <GestionSSTPage />;
     case 'consultar-proyecto':
       return <ConsultProjectPage />;
+    case 'cotizador':
+      return <QuotePage />;
     case 'admin-faq':
       return <AdminFaqPage />;
     case 'login':
@@ -53,7 +57,7 @@ function renderPage(routeKey) {
 
 function Layout({ children, showFooter = true }) {
   return (
-    <div className="bg-background text-on-background selection:bg-industrial-orange selection:text-white">
+    <div className="portal-layout bg-background text-on-background selection:bg-industrial-orange selection:text-white">
       <Header />
       {children}
       {showFooter && <Footer />}
@@ -63,12 +67,24 @@ function Layout({ children, showFooter = true }) {
 }
 
 export default function App() {
-  const [routeKey, setRouteKey] = useState(getAppRouteKey);
-  const previousRouteRef = useRef('');
+  const [routeState, setRouteState] = useState(() => {
+    const routeKey = getAppRouteKey();
+    return {
+      routeKey,
+      previousRoute: isPolicyRoute(routeKey) ? '' : routeKey || 'hero',
+    };
+  });
+  const { routeKey, previousRoute } = routeState;
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    const onHashChange = () => setRouteKey(getAppRouteKey());
+    const onHashChange = () => {
+      const nextRouteKey = getAppRouteKey();
+      setRouteState((current) => ({
+        routeKey: nextRouteKey,
+        previousRoute: isPolicyRoute(nextRouteKey) ? current.previousRoute : nextRouteKey || 'hero',
+      }));
+    };
     window.addEventListener('hashchange', onHashChange);
     window.addEventListener('popstate', onHashChange);
     return () => {
@@ -78,11 +94,8 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!isPolicyRoute(routeKey)) previousRouteRef.current = routeKey || 'hero';
-  }, [routeKey]);
-
-  useEffect(() => {
-    const sections = document.querySelectorAll('main section');
+    if (routeKey === 'cotizador') return undefined;
+    const sections = document.querySelectorAll('.portal-home > main > section:not(.portal-hero), .portal-sst-page > section:not(.portal-hero)');
     const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
     if (prefersReducedMotion || !('IntersectionObserver' in window)) return undefined;
@@ -126,9 +139,9 @@ export default function App() {
   const induction = /^induccion\/([0-9a-f-]{36})$/i.exec(routeKey);
   if (induction) return <InduccionTrabajadorPage key={induction[1]} asignacion={induction[1]} />;
 
-  const showFooter = !['consultar-proyecto', 'login'].includes(routeKey);
+  const showFooter = !['consultar-proyecto', 'cotizador', 'login'].includes(routeKey);
   const closePolicy = () => {
-    window.location.hash = previousRouteRef.current || 'hero';
+    window.location.hash = previousRoute || 'hero';
   };
   const policyTitle = routeKey === 'politica-cookies'
     ? 'Política de cookies'
@@ -136,11 +149,16 @@ export default function App() {
 
   return (
     <Layout showFooter={showFooter}>
-      {isPolicyRoute(routeKey) ? (
+      <div hidden={isPolicyRoute(routeKey)}>
+        {isPolicyRoute(routeKey)
+          ? previousRoute && renderPage(previousRoute)
+          : renderPage(routeKey)}
+      </div>
+      {isPolicyRoute(routeKey) && (
         <PolicyDialog title={policyTitle} onClose={closePolicy}>
           {renderPage(routeKey)}
         </PolicyDialog>
-      ) : renderPage(routeKey)}
+      )}
     </Layout>
   );
 }

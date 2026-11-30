@@ -43,30 +43,37 @@ export default function PolicyDialog({ title, onClose, children }) {
 
   return (
     <div
-      className="fixed inset-0 z-[85] overflow-y-auto bg-primary/70 p-2 sm:p-5"
+      id="policy-dialog-scroll-container"
+      className="fixed inset-0 z-[85] flex items-center justify-center overflow-y-auto bg-primary/95 p-2 sm:p-5 print:static print:inset-auto print:z-auto print:block print:overflow-visible print:bg-white print:p-0"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
       <section
         ref={dialogRef}
+        id="policy-dialog-frame"
         role="dialog"
         aria-modal="true"
         aria-labelledby="policy-dialog-title"
-        className="relative mx-auto max-h-[calc(100vh-1rem)] max-w-6xl overflow-y-auto rounded-2xl bg-surface shadow-2xl sm:max-h-[calc(100vh-2.5rem)]"
+        className="relative mx-auto max-h-[calc(100dvh-1rem)] w-full max-w-3xl overflow-hidden rounded-xl bg-surface shadow-2xl sm:max-h-[80dvh] sm:rounded-2xl print:static print:mx-0 print:max-h-none print:max-w-none print:overflow-visible print:rounded-none print:bg-white print:shadow-none"
       >
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-surface-variant bg-white px-4 py-3">
-          <h2 id="policy-dialog-title" className="font-semibold text-primary">{title}</h2>
-          <button
-            ref={closeButtonRef}
-            type="button"
-            onClick={onClose}
-            className="rounded-lg border border-surface-variant px-3 py-2 font-semibold text-primary hover:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-industrial-orange"
-          >
-            Cerrar
-          </button>
+        <div
+          id="policy-dialog-content"
+          className="max-h-[calc(100dvh-1rem)] overflow-y-auto overscroll-contain sm:max-h-[80dvh] print:static print:max-h-none print:overflow-visible"
+        >
+          <div className="policy-dialog-header sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-surface-variant bg-white px-3 py-2 sm:px-4 sm:py-3 print:hidden">
+            <h2 id="policy-dialog-title" className="font-headline-sm text-headline-sm text-primary">{title}</h2>
+            <button
+              ref={closeButtonRef}
+              type="button"
+              onClick={onClose}
+              className="min-h-11 shrink-0 rounded-lg border border-surface-variant px-3 py-2 font-semibold text-primary hover:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-industrial-orange"
+            >
+              Cerrar
+            </button>
+          </div>
+          {children}
         </div>
-        {children}
       </section>
     </div>
   );

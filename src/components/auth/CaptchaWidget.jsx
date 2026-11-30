@@ -97,7 +97,9 @@ export default function CaptchaWidget({ siteKey, action, resetKey, onToken, onEr
               setLoadError(message);
               callbacksRef.current.onError(message);
             },
-            size: 'flexible',
+            size: containerRef.current.clientWidth < 300 ? 'compact' : 'flexible',
+            theme: 'light',
+            language: 'es',
           });
         })
         .catch((error) => {
@@ -160,17 +162,17 @@ export default function CaptchaWidget({ siteKey, action, resetKey, onToken, onEr
   }, [resetKey]);
 
   if (!siteKey) {
-    return <p role="alert" className="text-xs text-error">CAPTCHA no está configurado. Contacta al administrador.</p>;
+    return <p role="alert" className="text-sm text-error">CAPTCHA no está configurado. Contacta al administrador.</p>;
   }
 
   return (
     <div>
-      <p className="mb-2 text-xs font-medium text-secondary">Verificación de seguridad</p>
-      <div ref={containerRef} aria-label="Desafío CAPTCHA" />
+      <p className="mb-2 text-sm font-medium text-secondary">Verificación de seguridad</p>
+      <div ref={containerRef} className="w-full min-w-0" aria-label="Desafío CAPTCHA" />
       {loadError && (
         <button
           type="button"
-          className="mt-2 text-xs font-semibold text-industrial-orange underline"
+          className="mt-2 text-sm font-semibold text-industrial-orange underline"
           onClick={() => retryRef.current?.()}
         >
           Reintentar CAPTCHA
