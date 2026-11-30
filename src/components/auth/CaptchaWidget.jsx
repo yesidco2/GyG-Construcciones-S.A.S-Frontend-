@@ -97,7 +97,9 @@ export default function CaptchaWidget({ siteKey, action, resetKey, onToken, onEr
               setLoadError(message);
               callbacksRef.current.onError(message);
             },
-            size: 'flexible',
+            size: containerRef.current.clientWidth < 300 ? 'compact' : 'flexible',
+            theme: 'light',
+            language: 'es',
           });
         })
         .catch((error) => {
@@ -166,7 +168,7 @@ export default function CaptchaWidget({ siteKey, action, resetKey, onToken, onEr
   return (
     <div>
       <p className="mb-2 text-sm font-medium text-secondary">Verificación de seguridad</p>
-      <div ref={containerRef} aria-label="Desafío CAPTCHA" />
+      <div ref={containerRef} className="w-full min-w-0" aria-label="Desafío CAPTCHA" />
       {loadError && (
         <button
           type="button"
