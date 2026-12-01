@@ -6,7 +6,7 @@ import security from 'eslint-plugin-security';
 
 export default [
   {
-    ignores: ['dist/**', 'node_modules/**', 'coverage/**'],
+    ignores: ['dist/**', 'node_modules/**', 'coverage/**', '.agents/**', '.codex/**'],
   },
   js.configs.recommended,
   {
