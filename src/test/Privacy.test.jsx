@@ -27,10 +27,10 @@ beforeEach(() => {
   sessionStorage.clear();
 });
 
-async function fillValidContact(user, { phone = '', company = '' } = {}) {
+async function fillValidContact(user, { phone = '3001234567', company = '' } = {}) {
   await user.type(screen.getByLabelText('Nombre'), 'Ana Pérez');
   await user.type(screen.getByLabelText(/^Correo/), 'ana@example.com');
-  if (phone) await user.type(screen.getByLabelText('Teléfono (opcional)'), phone);
+  if (phone) await user.type(screen.getByLabelText('Teléfono'), phone);
   if (company) await user.type(screen.getByLabelText('Empresa (opcional)'), company);
   await user.selectOptions(screen.getByLabelText('Tipo de Servicio'), 'Obra Civil');
   await user.type(screen.getByLabelText('Tu consulta'), 'Necesito una cotización para una obra.');
@@ -38,13 +38,14 @@ async function fillValidContact(user, { phone = '', company = '' } = {}) {
   await user.click(screen.getByLabelText(/Autorizo de manera previa/));
 }
 
-describe('Privacy consent in contact and newsletter', () => {
+describe('Contact privacy consent', () => {
   it('blocks contact without consent and announces the accessible error', async () => {
     const user = userEvent.setup();
     render(<Contact />);
 
     await user.type(screen.getByLabelText('Nombre'), 'Ana Pérez');
     await user.type(screen.getByLabelText(/^Correo/), 'ana@example.com');
+    await user.type(screen.getByLabelText('Teléfono'), '3001234567');
     await user.selectOptions(screen.getByLabelText('Tipo de Servicio'), 'Obra Civil');
     await user.type(screen.getByLabelText('Tu consulta'), 'Necesito una cotización para una obra.');
     await user.click(screen.getByRole('button', { name: /Complete CAPTCHA/ }));
@@ -64,6 +65,7 @@ describe('Privacy consent in contact and newsletter', () => {
 
     await user.type(screen.getByLabelText('Nombre'), 'Ana Pérez');
     await user.type(screen.getByLabelText(/^Correo/), 'ana@example.com');
+    await user.type(screen.getByLabelText('Teléfono'), '3001234567');
     await user.selectOptions(screen.getByLabelText('Tipo de Servicio'), 'Obra Civil');
     await user.type(screen.getByLabelText('Tu consulta'), 'Necesito una cotización para una obra.');
     await user.click(screen.getByRole('button', { name: /Complete CAPTCHA/ }));
@@ -99,6 +101,7 @@ describe('Privacy consent in contact and newsletter', () => {
     expect(JSON.parse(options.body)).toEqual({
       nombre: 'Ana Pérez',
       correo: 'ana@example.com',
+      telefono: '3001234567',
       tipoServicio: 'Obra Civil',
       mensaje: 'Necesito una cotización para una obra.',
       aceptaPolitica: true,
@@ -109,7 +112,7 @@ describe('Privacy consent in contact and newsletter', () => {
     await waitFor(() => expect(screen.getByTestId('contact-captcha')).toHaveTextContent('Complete CAPTCHA 1'));
   });
 
-  it('accepts phone-only contact and requires a receipt before showing success', async () => {
+  it('requires both contact methods and a receipt before showing success', async () => {
     const user = userEvent.setup();
     apiFetch.mockResolvedValueOnce('<html>Respuesta del hosting</html>');
     render(<Contact />);
@@ -118,10 +121,16 @@ describe('Privacy consent in contact and newsletter', () => {
     await user.clear(screen.getByLabelText(/^Correo/));
     await user.click(screen.getByRole('button', { name: 'Enviar Solicitud' }));
 
-    const [, options] = apiFetch.mock.calls[0];
-    const payload = JSON.parse(options.body);
-    expect(payload.telefono).toBe('+57 300 123-4567');
-    expect(payload).not.toHaveProperty('correo');
+    expect(apiFetch).not.toHaveBeenCalled();
+    expect(screen.getByLabelText(/^Correo/)).toHaveAttribute('aria-invalid', 'true');
+    await user.type(screen.getByLabelText(/^Correo/), 'ana@example.com');
+    const phone = screen.getByLabelText('Teléfono');
+    await user.clear(phone);
+    await user.click(screen.getByRole('button', { name: 'Enviar Solicitud' }));
+    expect(apiFetch).not.toHaveBeenCalled();
+    expect(phone).toHaveAttribute('aria-invalid', 'true');
+    await user.type(phone, '3001234567');
+    await user.click(screen.getByRole('button', { name: 'Enviar Solicitud' }));
     expect(screen.queryByText(/solicitud se envió correctamente/)).not.toBeInTheDocument();
     expect(await screen.findByText(/No pudimos conectar/)).toBeInTheDocument();
   });
@@ -157,7 +166,7 @@ describe('Privacy consent in contact and newsletter', () => {
     await fillValidContact(user, { phone: '3001234567' });
     await user.click(screen.getByRole('button', { name: 'Enviar Solicitud' }));
 
-    const phone = screen.getByLabelText('Teléfono (opcional)');
+    const phone = screen.getByLabelText('Teléfono');
     expect(await screen.findByText('formato inválido.')).toBeInTheDocument();
     expect(phone).toHaveAttribute('aria-invalid', 'true');
     expect(phone).toHaveAttribute('aria-describedby', 'contact-phone-error');
@@ -184,46 +193,9 @@ describe('Privacy consent in contact and newsletter', () => {
     expect(screen.getByRole('button', { name: 'Reintentar envío' })).toBeEnabled();
   });
 
-  it('does not couple the contact checkbox to newsletter consent', async () => {
-    const user = userEvent.setup();
-    render(
-      <>
-        <Contact />
-        <Footer />
-      </>,
-    );
-    const contactConsent = screen.getByLabelText(/Autorizo de manera previa/);
-    const newsletterConsent = screen.getByLabelText(/Autorizo a G&G CONSTRUCCIONES SST S\.A\.S\./);
-
-    expect(contactConsent).not.toBeChecked();
-    expect(newsletterConsent).not.toBeChecked();
-    await user.click(contactConsent);
-
-    expect(contactConsent).toBeChecked();
-    expect(newsletterConsent).not.toBeChecked();
-  });
-
-  it('keeps newsletter consent independent and includes it in the subscription payload', async () => {
-    const user = userEvent.setup();
-    apiFetch.mockResolvedValueOnce({});
+  it('removes the newsletter form from the footer', () => {
     render(<Footer />);
-
-    await user.type(screen.getByLabelText('Correo electrónico'), 'ana@example.com');
-    await user.click(screen.getByRole('button', { name: /Complete CAPTCHA/ }));
-    await user.click(screen.getByRole('button', { name: 'Suscribirme al boletín' }));
-    expect(await screen.findByText('Debes autorizar el tratamiento de tus datos para suscribirte.'))
-      .toHaveAttribute('role', 'alert');
-    expect(apiFetch).not.toHaveBeenCalled();
-
-    await user.click(screen.getByLabelText(/Autorizo a G&G CONSTRUCCIONES SST S\.A\.S\./));
-    await user.click(screen.getByRole('button', { name: 'Suscribirme al boletín' }));
-
-    await waitFor(() => expect(apiFetch).toHaveBeenCalledTimes(1));
-    const [, options] = apiFetch.mock.calls[0];
-    expect(JSON.parse(options.body)).toMatchObject({
-      aceptaPolitica: true,
-      politicaVersion: expect.any(String),
-    });
+    expect(screen.getByRole('contentinfo').querySelector('form')).toBeNull();
   });
 });
 

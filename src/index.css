@@ -16,13 +16,15 @@ html {
   scroll-padding-top: 5rem;
 }
 
-html.login-hide-scrollbar,
-html:has(:not([hidden]) > .portal-consult[data-awaiting-code]) {
+html.login-hide-scrollbar {
   scrollbar-width: none;
 }
 
-html.login-hide-scrollbar::-webkit-scrollbar,
-html:has(:not([hidden]) > .portal-consult[data-awaiting-code])::-webkit-scrollbar {
+html:has(:not([hidden]) > .portal-consult[data-awaiting-code]) {
+  overscroll-behavior-y: none;
+}
+
+html.login-hide-scrollbar::-webkit-scrollbar {
   display: none;
 }
 

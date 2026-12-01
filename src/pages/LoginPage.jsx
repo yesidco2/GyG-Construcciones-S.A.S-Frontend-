@@ -335,7 +335,7 @@ export default function LoginPage() {
                       type="email"
                       autoComplete="email"
                       disabled={!isAuthConfigured || isSubmitting}
-                      placeholder="tu@example.com"
+                      placeholder="ejemplo@gmail.com"
                       value={email}
                       onChange={(event) => setEmail(event.target.value)}
                       className="w-full rounded-lg border border-outline-variant bg-surface py-2.5 pl-10 pr-3 text-body-md transition-all focus:border-industrial-orange focus:bg-white focus:outline-none focus:ring-2 focus:ring-industrial-orange/40 disabled:cursor-not-allowed disabled:opacity-60"
@@ -345,18 +345,9 @@ export default function LoginPage() {
                 </div>
 
                 <div>
-                  <div className="mb-1 flex items-center justify-between">
-                    <label htmlFor="login-password" className="block text-sm font-semibold text-secondary">
-                      Contraseña
-                    </label>
-                    <button
-                      type="button"
-                      onClick={() => setIsForgotModalOpen(true)}
-                      className="text-sm font-medium text-industrial-orange hover:underline"
-                    >
-                      ¿Olvidaste tu contraseña?
-                    </button>
-                  </div>
+                  <label htmlFor="login-password" className="mb-1 block text-sm font-semibold text-secondary">
+                    Contraseña
+                  </label>
                   <div className="relative">
                     <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-outline">lock</span>
                     <input
@@ -364,7 +355,7 @@ export default function LoginPage() {
                       type={showPassword ? 'text' : 'password'}
                       autoComplete="current-password"
                       disabled={!isAuthConfigured || isSubmitting}
-                      placeholder="Ingresa tu contraseña"
+                      placeholder="Tu contraseña"
                       value={password}
                       onChange={(event) => setPassword(event.target.value)}
                       className="w-full rounded-lg border border-outline-variant bg-surface py-2.5 pl-10 pr-11 text-body-md transition-all focus:border-industrial-orange focus:bg-white focus:outline-none focus:ring-2 focus:ring-industrial-orange/40 disabled:cursor-not-allowed disabled:opacity-60"
@@ -379,6 +370,13 @@ export default function LoginPage() {
                       <span className="material-symbols-outlined text-[18px]">{showPassword ? 'visibility_off' : 'visibility'}</span>
                     </button>
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => setIsForgotModalOpen(true)}
+                    className="ml-auto mt-1 block text-right text-sm font-medium text-industrial-orange hover:underline"
+                  >
+                    ¿Olvidaste tu contraseña?
+                  </button>
                 </div>
 
                 <label className="flex cursor-pointer select-none items-center gap-2 pt-1">
