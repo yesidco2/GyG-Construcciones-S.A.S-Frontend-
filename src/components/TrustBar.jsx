@@ -1,10 +1,10 @@
-﻿import { useEffect, useRef } from 'react';
+﻿import { useLayoutEffect, useRef } from 'react';
 
 const metrics = [
-  { value: 12500, suffix: '+', label: 'Horas/Hombre sin incidentes' },
-  { value: 18, suffix: '+', label: 'Años de experiencia' },
-  { value: 350, suffix: '+', label: 'Proyectos entregados' },
-  { value: 100, suffix: '%', label: 'Cumplimiento normativo' },
+  { value: 2000, suffix: '', label: 'Horas de trabajo estimadas' },
+  { value: 3, suffix: '+', label: 'Años de experiencia' },
+  { value: 58, suffix: '', label: 'Proyectos entregados' },
+  { value: 100, suffix: '%', label: 'Meta de cumplimiento normativo' },
 ];
 
 const format = new Intl.NumberFormat('es-CO');
@@ -12,14 +12,15 @@ const format = new Intl.NumberFormat('es-CO');
 export default function TrustBar() {
   const section = useRef(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-    if (!window.IntersectionObserver || motion?.matches) return;
+    if (motion?.matches || !window.requestAnimationFrame) return;
 
     const element = section.current;
     const numbers = element.querySelectorAll('[data-metric]');
     let frame;
     let start;
+    let observer;
     const render = (progress) => {
       numbers.forEach((number, index) => {
         const { value, suffix } = metrics[index];
@@ -28,23 +29,26 @@ export default function TrustBar() {
     };
     const tick = (now) => {
       start ??= now;
-      const progress = Math.min((now - start) / 900, 1);
-      render(1 - (1 - progress) ** 3);
+      const progress = Math.min((now - start) / 1600, 1);
+      render(progress);
       if (progress < 1) frame = requestAnimationFrame(tick);
     };
     const stop = () => {
+      observer?.disconnect();
       cancelAnimationFrame(frame);
-      observer.disconnect();
       render(1);
     };
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      observer.disconnect();
-      render(0);
+    render(0);
+    if (window.IntersectionObserver) {
+      observer = new IntersectionObserver(([entry]) => {
+        if (entry.intersectionRatio < 0.25) return;
+        observer.disconnect();
+        frame = requestAnimationFrame(tick);
+      }, { threshold: 0.25 });
+      observer.observe(element);
+    } else {
       frame = requestAnimationFrame(tick);
-    }, { threshold: 0.2 });
-
-    observer.observe(element);
+    }
     motion?.addEventListener('change', stop);
     return () => {
       stop();
