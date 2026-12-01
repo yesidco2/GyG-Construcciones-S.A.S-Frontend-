@@ -138,12 +138,12 @@ export default function ConsultProjectPage() {
 
   return (
     <section
-      data-awaiting-code={!searched && !isLoading ? '' : undefined}
-      className="portal-consult portal-form-surface min-h-screen px-4 py-xl pt-24 sm:px-6 lg:px-8"
+      data-awaiting-code={!trackingResult ? '' : undefined}
+      className="portal-consult portal-form-surface min-h-[100dvh] pb-4 pt-20"
     >
       <div className="portal-consult-content">
-        <div className="grid items-start gap-8 lg:grid-cols-[1.1fr_0.9fr] xl:gap-12">
-          <div className="min-w-0 space-y-6">
+        <div className="portal-consult-grid grid items-start gap-8 lg:grid-cols-[1.1fr_0.9fr] xl:gap-12">
+          <div className="portal-consult-search min-w-0 space-y-6">
             <div className="space-y-4">
               <p className="font-label-caps text-label-caps uppercase tracking-[0.2em] text-industrial-orange">Seguimiento</p>
               <h1 className="font-headline-xl text-headline-xl-mobile md:text-headline-xl text-primary">Consulta el avance de tu proyecto</h1>
@@ -151,8 +151,6 @@ export default function ConsultProjectPage() {
                 Consulta el avance y los hitos de tu obra con el código asignado.
               </p>
             </div>
-
-            <a href="#hero" className="inline-block text-sm font-semibold text-primary underline">Volver al inicio</a>
 
             <form noValidate onSubmit={handleSubmit} className="grid gap-2 sm:grid-cols-[1fr_auto]">
               <label htmlFor="project-code" className="text-sm font-semibold text-secondary sm:col-span-2">
@@ -182,9 +180,10 @@ export default function ConsultProjectPage() {
               </button>
             </form>
 
-            <p className="font-body-sm text-body-sm text-secondary" aria-live="polite">
-              {statusMessage}
+            <p className="empty:hidden font-body-sm text-body-sm text-secondary" aria-live="polite">
+              {(searched || isLoading) && statusMessage}
             </p>
+            <a href="#hero" className="inline-block text-sm font-semibold text-primary underline">Volver al inicio</a>
           </div>
 
           <div className="portal-consult-aside min-w-0">

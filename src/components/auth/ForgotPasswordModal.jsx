@@ -94,7 +94,7 @@ export default function ForgotPasswordModal({ isOpen, onClose }) {
                 <input
                   id="recovery-email"
                   type="email"
-                  placeholder="ejemplo@gygconstrucciones.com"
+                  placeholder="ejemplo@gmail.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="w-full pl-10 pr-3 py-2.5 rounded-lg border border-outline-variant bg-surface focus:bg-white focus:outline-none focus:ring-2 focus:ring-industrial-orange/40 focus:border-industrial-orange text-body-md transition-all"

@@ -47,10 +47,10 @@ function validateForm(formData) {
   if (name.length < 2 || name.length > 100 || !namePattern.test(name)) {
     errors.name = 'Ingresa un nombre de 2 a 100 caracteres con letras, espacios, puntos, apóstrofes o guiones.';
   }
-  if ((email && !isValidEmail(email)) || (!email && !phone)) {
-    errors.email = email ? 'Ingresa un correo electrónico válido.' : 'Ingresa un correo electrónico o un teléfono.';
+  if (!isValidEmail(email)) {
+    errors.email = email ? 'Ingresa un correo electrónico válido.' : 'Ingresa un correo electrónico.';
   }
-  if (phone && !phonePattern.test(phone)) {
+  if (!phonePattern.test(phone)) {
     errors.phone = 'Ingresa un teléfono válido. Puedes incluir prefijo, espacios, paréntesis o guiones.';
   }
   if (company.length > 120 || /[<>]/.test(company)) {
@@ -147,7 +147,7 @@ export default function Contact({ sectionId = 'contacto' }) {
     const { name, value } = event.target;
     setFormData((previous) => ({ ...previous, [name]: value }));
     setErrors((previous) => Object.fromEntries(
-      Object.entries(previous).filter(([field]) => field !== name && !(name === 'phone' && field === 'email')),
+      Object.entries(previous).filter(([field]) => field !== name),
     ));
   };
 
@@ -179,8 +179,8 @@ export default function Contact({ sectionId = 'contacto' }) {
 
     const contactPayload = {
       nombre: formData.name.trim(),
-      ...(formData.email.trim() ? { correo: formData.email.trim() } : {}),
-      ...(formData.phone.trim() ? { telefono: formData.phone.trim() } : {}),
+      correo: formData.email.trim(),
+      telefono: formData.phone.trim(),
       ...(formData.company.trim() ? { empresa: formData.company.trim() } : {}),
       tipoServicio: formData.service,
       mensaje: formData.message.trim(),
@@ -239,15 +239,15 @@ export default function Contact({ sectionId = 'contacto' }) {
   };
 
   return (
-    <section className="px-md py-xl" id={sectionId}>
+    <section className="px-4 py-6 sm:px-6" id={sectionId}>
       <div className="mx-auto max-w-container-max">
         <div className="portal-contact-card flex flex-col overflow-hidden bg-white md:flex-row">
-          <div className="bg-primary p-lg text-white md:w-1/3">
-            <h2 className="mb-md font-headline-lg text-headline-lg">Inicie su proyecto con expertos</h2>
-            <p className="mb-lg font-body-md text-body-md text-white/70">
+          <div className="bg-primary p-5 lg:p-7 text-white md:w-1/3">
+            <h2 className="mb-2 font-headline-lg text-2xl">Inicie su proyecto con expertos</h2>
+            <p className="mb-4 font-body-md text-base text-white/70">
               Estamos listos para brindarle la solidez técnica y seguridad que su infraestructura requiere.
             </p>
-            <div className="space-y-sm">
+            <div className="space-y-2">
               <div className="flex items-center gap-sm">
                 <span className="material-symbols-outlined text-industrial-orange">phone</span>
                 <a className="font-body-sm text-body-sm" href="tel:+573022019694">+57 302 201 9694</a>
@@ -263,7 +263,7 @@ export default function Contact({ sectionId = 'contacto' }) {
             </div>
           </div>
 
-          <div className="p-lg md:w-2/3">
+          <div className="min-w-0 p-5 md:w-2/3 lg:p-7">
             {status.message && (
               <div
                 role={status.type === 'error' ? 'alert' : 'status'}
@@ -275,7 +275,7 @@ export default function Contact({ sectionId = 'contacto' }) {
               </div>
             )}
 
-            <form noValidate onSubmit={handleSubmit} className="space-y-md">
+            <form noValidate onSubmit={handleSubmit} className="grid gap-3">
               <div className="absolute -left-[9999px]" aria-hidden="true">
                 <label htmlFor="contact-website">Sitio web</label>
                 <input
@@ -289,60 +289,63 @@ export default function Contact({ sectionId = 'contacto' }) {
                 />
               </div>
 
-              <div>
-                <label htmlFor="contact-name" className="mb-xs block text-sm font-semibold text-primary">
-                  Nombre
-                </label>
-                <input
-                  id="contact-name"
-                  name="name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  maxLength={100}
-                  className={`w-full rounded-lg border-2 p-sm transition-colors focus:border-primary-container focus:ring-0 ${
-                    errors.name ? 'border-error' : 'border-outline-variant'
-                  }`}
-                  placeholder="Tu nombre completo"
-                  type="text"
-                  aria-invalid={Boolean(errors.name)}
-                  aria-describedby={errors.name ? 'contact-name-error' : undefined}
-                />
-                <FieldError id="contact-name-error" message={errors.name} />
-              </div>
-
-              <div>
-                <label htmlFor="contact-email" className="mb-xs block text-sm font-semibold text-primary">
-                  Correo (si no indicas teléfono)
-                </label>
-                <input
-                  id="contact-email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  maxLength={254}
-                  className={`w-full rounded-lg border-2 p-sm transition-colors focus:border-primary-container focus:ring-0 ${
-                    errors.email ? 'border-error' : 'border-outline-variant'
-                  }`}
-                  placeholder="email@empresa.com"
-                  type="email"
-                  aria-invalid={Boolean(errors.email)}
-                  aria-describedby={errors.email ? 'contact-email-error' : undefined}
-                />
-                <FieldError id="contact-email-error" message={errors.email} />
-              </div>
-
-              <div className="grid gap-md sm:grid-cols-2">
+              <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="contact-phone" className="mb-xs block text-sm font-semibold text-primary">
-                    Teléfono (opcional)
+                  <label htmlFor="contact-name" className="mb-1 block text-sm font-semibold text-primary">
+                    Nombre
+                  </label>
+                  <input
+                    id="contact-name"
+                    name="name"
+                    required
+                    value={formData.name}
+                    onChange={handleChange}
+                    maxLength={100}
+                    className={`w-full rounded-lg border-2 px-3 py-2 transition-colors focus:border-primary-container focus:ring-0 ${
+                      errors.name ? 'border-error' : 'border-outline-variant'
+                    }`}
+                    placeholder="Tu nombre completo"
+                    type="text"
+                    aria-invalid={Boolean(errors.name)}
+                    aria-describedby={errors.name ? 'contact-name-error' : undefined}
+                  />
+                  <FieldError id="contact-name-error" message={errors.name} />
+                </div>
+
+                <div>
+                  <label htmlFor="contact-email" className="mb-1 block text-sm font-semibold text-primary">
+                    Correo electrónico
+                  </label>
+                  <input
+                    id="contact-email"
+                    name="email"
+                    required
+                    value={formData.email}
+                    onChange={handleChange}
+                    maxLength={254}
+                    className={`w-full rounded-lg border-2 px-3 py-2 transition-colors focus:border-primary-container focus:ring-0 ${
+                      errors.email ? 'border-error' : 'border-outline-variant'
+                    }`}
+                    placeholder="ejemplo@gmail.com"
+                    type="email"
+                    aria-invalid={Boolean(errors.email)}
+                    aria-describedby={errors.email ? 'contact-email-error' : undefined}
+                  />
+                  <FieldError id="contact-email-error" message={errors.email} />
+                </div>
+
+                <div>
+                  <label htmlFor="contact-phone" className="mb-1 block text-sm font-semibold text-primary">
+                    Teléfono
                   </label>
                   <input
                     id="contact-phone"
                     name="phone"
+                    required
                     value={formData.phone}
                     onChange={handleChange}
                     maxLength={21}
-                    className={`w-full rounded-lg border-2 p-sm transition-colors focus:border-primary-container focus:ring-0 ${
+                    className={`w-full rounded-lg border-2 px-3 py-2 transition-colors focus:border-primary-container focus:ring-0 ${
                       errors.phone ? 'border-error' : 'border-outline-variant'
                     }`}
                     placeholder="+573000000000"
@@ -355,7 +358,7 @@ export default function Contact({ sectionId = 'contacto' }) {
                 </div>
 
                 <div>
-                  <label htmlFor="contact-company" className="mb-xs block text-sm font-semibold text-primary">
+                  <label htmlFor="contact-company" className="mb-1 block text-sm font-semibold text-primary">
                     Empresa (opcional)
                   </label>
                   <input
@@ -364,7 +367,7 @@ export default function Contact({ sectionId = 'contacto' }) {
                     value={formData.company}
                     onChange={handleChange}
                     maxLength={120}
-                    className={`w-full rounded-lg border-2 p-sm transition-colors focus:border-primary-container focus:ring-0 ${
+                    className={`w-full rounded-lg border-2 px-3 py-2 transition-colors focus:border-primary-container focus:ring-0 ${
                       errors.company ? 'border-error' : 'border-outline-variant'
                     }`}
                     placeholder="Nombre de tu compañía"
@@ -377,15 +380,16 @@ export default function Contact({ sectionId = 'contacto' }) {
               </div>
 
               <div>
-                <label htmlFor="contact-service" className="mb-xs block text-sm font-semibold text-primary">
+                <label htmlFor="contact-service" className="mb-1 block text-sm font-semibold text-primary">
                   Tipo de Servicio
                 </label>
                 <select
                   id="contact-service"
                   name="service"
+                  required
                   value={formData.service}
                   onChange={handleChange}
-                  className={`w-full rounded-lg border-2 p-sm transition-colors focus:border-primary-container focus:ring-0 ${
+                  className={`w-full rounded-lg border-2 px-3 py-2 transition-colors focus:border-primary-container focus:ring-0 ${
                     errors.service ? 'border-error' : 'border-outline-variant'
                   }`}
                   aria-invalid={Boolean(errors.service)}
@@ -400,20 +404,21 @@ export default function Contact({ sectionId = 'contacto' }) {
               </div>
 
               <div>
-                <label htmlFor="contact-message" className="mb-xs block text-sm font-semibold text-primary">
+                <label htmlFor="contact-message" className="mb-1 block text-sm font-semibold text-primary">
                   Tu consulta
                 </label>
                 <textarea
                   id="contact-message"
                   name="message"
+                  required
                   value={formData.message}
                   onChange={handleChange}
                   maxLength={1500}
-                  className={`w-full rounded-lg border-2 p-sm transition-colors focus:border-primary-container focus:ring-0 ${
+                  className={`w-full rounded-lg border-2 px-3 py-2 transition-colors focus:border-primary-container focus:ring-0 ${
                     errors.message ? 'border-error' : 'border-outline-variant'
                   }`}
                   placeholder="Cuéntanos sobre tu proyecto o necesidad..."
-                  rows={4}
+                  rows={3}
                   aria-invalid={Boolean(errors.message)}
                   aria-describedby={[
                     errors.message ? 'contact-message-error' : '',
@@ -456,7 +461,7 @@ export default function Contact({ sectionId = 'contacto' }) {
                 type="submit"
                 disabled={isSubmitting || !captchaToken}
                 aria-busy={isSubmitting}
-                className="w-full rounded-lg bg-industrial-orange py-sm font-headline-sm text-headline-sm text-white transition-colors hover:bg-industrial-orange/90 disabled:cursor-not-allowed disabled:opacity-70"
+                className="w-full rounded-lg bg-industrial-orange py-2.5 font-headline-sm text-headline-sm text-white transition-colors hover:bg-industrial-orange/90 disabled:cursor-not-allowed disabled:opacity-70"
               >
                 {isSubmitting
                   ? 'Enviando...'

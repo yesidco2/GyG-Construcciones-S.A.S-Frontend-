@@ -72,7 +72,7 @@
   pointer-events: none;
 }
 .portal-home { padding-top: 4rem; background: var(--portal-sand); }
-.portal-home > main > :where(#servicios, #contacto, #portfolio, #nosotros, #preguntas-frecuentes) { padding-block: clamp(2.5rem, 6vw, 5.5rem); }
+.portal-home > main > :where(#servicios, #portfolio, #nosotros, #preguntas-frecuentes) { padding-block: clamp(2.5rem, 6vw, 5.5rem); }
 .portal-home > main > :where(#servicios, #contacto) { padding-inline: var(--portal-inset); max-width: var(--portal-measure); margin-inline: auto; }
 .portal-home > main > :where(#portfolio, #nosotros, #preguntas-frecuentes) { border-block-start: 1px solid var(--portal-line); }
 .portal-services > header { margin-bottom: clamp(1.35rem, 3vw, 2.5rem); max-width: 60ch; }
@@ -193,6 +193,41 @@
 
 .portal-consult { padding-inline: var(--portal-inset); }
 .portal-consult-content { padding-block: clamp(1rem, 4vw, 4rem); }
+.portal-consult[data-awaiting-code] {
+  display: grid;
+  padding-bottom: clamp(1rem, 3vh, 2rem);
+}
+.portal-consult[data-awaiting-code] .portal-consult-content {
+  display: grid;
+  min-width: 0;
+  padding-block: 0;
+}
+.portal-consult[data-awaiting-code] .portal-consult-grid {
+  align-items: stretch;
+  gap: 0;
+  border: 1px solid var(--portal-line);
+  border-radius: .75rem;
+  background: white;
+}
+.portal-consult[data-awaiting-code] .portal-consult-search {
+  align-self: center;
+  padding: clamp(1.25rem, 3.5vw, 4rem);
+}
+@media (min-width: 1024px) and (min-height: 42.01rem) {
+  .portal-consult[data-awaiting-code] .portal-consult-grid {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+  .portal-consult[data-awaiting-code] .portal-consult-aside {
+    display: grid;
+    align-content: center;
+    border-radius: 0 .7rem .7rem 0;
+  }
+}
+@media (max-width: 1023px), (max-height: 42rem) {
+  .portal-consult[data-awaiting-code] .portal-consult-aside { display: none; }
+  .portal-consult[data-awaiting-code] .portal-consult-grid { grid-template-columns: minmax(0, 1fr); }
+  .portal-consult[data-awaiting-code] .portal-consult-search { width: min(100%, 52rem); margin-inline: auto; }
+}
 .portal-consult-content h1 { @apply text-headline-xl-mobile; text-wrap: balance; }
 .portal-consult-aside,
 .portal-login-intro,
@@ -209,6 +244,10 @@
 .portal-login-shell { padding-inline: 0; }
 .portal-login-grid { border: 1px solid var(--portal-line); border-radius: .65rem; }
 .portal-login-grid .portal-login-intro { border-radius: 0; }
+.captcha-field { container-type: inline-size; }
+@container (width < 300px) {
+  .captcha-challenge { max-width: 150px; }
+}
 .portal-login-form > * { width: min(100%, 38rem); margin-inline: auto; }
 .portal-chat-panel { max-height: min(70dvh, calc(100dvh - var(--cookie-banner-height, 0px) - 10rem)); }
 .portal-login-form input + button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; right: .15rem; }
