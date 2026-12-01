@@ -3,6 +3,7 @@ import QRCode from 'qrcode';
 import { apiFetch } from '../../services/api';
 import { boton, campo, estados, Foto, json, normalizar, secundario, tarjeta } from '../InduccionUI';
 import EditorInduccion from './EditorInduccion';
+import HistoricoInducciones from './HistoricoInducciones';
 
 export default function InduccionesObra({ obra }) {
   const base = '/api/panel/obras/' + obra.id + '/inducciones';
@@ -284,6 +285,7 @@ export default function InduccionesObra({ obra }) {
           </div>
         </>}
       </div>}
+      <HistoricoInducciones base={base} refreshKey={version} />
       </div>
     </section>
   );
