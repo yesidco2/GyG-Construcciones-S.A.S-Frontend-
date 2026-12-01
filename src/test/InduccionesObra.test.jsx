@@ -19,6 +19,7 @@ it('muestra un QR compartido y los PIN individuales solo al emitirlos', async ()
   const id = '0c93acbb-4130-4067-9f6c-1ba50519aaac';
   let creada = false;
   apiFetch.mockImplementation(async (path, options) => {
+    if (path.endsWith('/historico')) return { resumen: {}, jornadas: [] };
     if (path.endsWith('/catalogo')) return [{ id: 'alturas', titulo: 'Trabajo en alturas', version: 1, ejemplo: true }];
     if (path.endsWith('/trabajadores')) return [
       { id: '1', nombre: 'Ana Pérez', numero: 1, estado: 'PENDIENTE' },
