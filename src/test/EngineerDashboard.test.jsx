@@ -32,6 +32,7 @@ describe('compatibilidad del panel de obras', () => {
     const north = await screen.findByRole('slider', { name: 'Avance de Obra Norte' });
     const south = screen.getByRole('slider', { name: 'Avance de Obra Sur' });
     expect(screen.getByRole('button', { name: /Crear Proyecto/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Autorizar acceso' })).not.toBeInTheDocument();
     expect(apiFetch.mock.calls.map(([path]) => path)).not.toContain('/api/panel/obras/clientes');
 
     fireEvent.change(north, { target: { value: '80' } });
@@ -65,7 +66,7 @@ describe('compatibilidad del panel de obras', () => {
     const [photos] = await screen.findAllByRole('button', { name: /Fotos/ });
     apiFetch.mockResolvedValueOnce([]);
     await user.click(photos);
-    const dialog = screen.getByRole('dialog', { name: 'Galería fotográfica de la obra' });
+    const dialog = screen.getByRole('dialog', { name: 'Fotos y documentos de la obra' });
     expect(await within(dialog).findByText('Esta obra todavía no tiene fotografías.')).toBeInTheDocument();
     expect(apiFetch).toHaveBeenCalledWith('/api/panel/obras/17/fotos', { signal: expect.any(AbortSignal) });
     await user.keyboard('{Escape}');
@@ -98,6 +99,55 @@ describe('compatibilidad del panel de obras', () => {
     expect(await screen.findByText('JH7MPR4XNTU8W3KDSF9YQVCZ6L2ABEGT')).toBeInTheDocument();
     expect(screen.getByText(/Código de seguimiento no disponible/)).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /Regenerar código/ })).toHaveLength(2);
+  });
+
+  it.each(['ADMIN', 'INGENIERO'])('shows the creator to %s and keeps it after saving progress', async (role) => {
+    apiFetch.mockResolvedValueOnce([{ ...first, cliente: 'Cliente Norte', creadoPor: 'Sandra Gómez' }, second]);
+    if (role === 'ADMIN') apiFetch.mockResolvedValueOnce([]);
+    const user = userEvent.setup();
+    render(<EngineerDashboard currentUser={{ role }} />);
+    const creator = await screen.findByText('Sandra Gómez');
+    expect(creator.parentElement).toHaveTextContent('Obra creada por Sandra Gómez');
+    expect(screen.getByText('Autoría no disponible')).toBeVisible();
+    expect(screen.queryByText('Cliente Norte')).not.toBeInTheDocument();
+    const slider = screen.getByRole('slider', { name: 'Avance de Obra Norte' });
+    fireEvent.change(slider, { target: { value: '80' } });
+    await user.click(within(slider.closest('.space-y-3')).getByRole('button', { name: 'Guardar avance' }));
+    expect(await screen.findByText('Avance de Obra Norte actualizado al 80%.')).toBeVisible();
+    expect(screen.getByText('Sandra Gómez')).toBeVisible();
+  });
+
+  it('submits a normalized email from the admin panel and reports the invitation', async () => {
+    const user = userEvent.setup();
+    render(<EngineerDashboard currentUser={{ role: 'ADMIN' }} />);
+    await screen.findByRole('heading', { name: 'Obra Norte' });
+    await user.click(screen.getByRole('button', { name: 'Autorizar acceso' }));
+    await user.type(screen.getByLabelText('Correo electrónico'), '  NUEVA@EXAMPLE.COM  ');
+    apiFetch.mockResolvedValueOnce({ estadoAlta: 'INVITADO' });
+    await user.click(screen.getByRole('button', { name: 'Autorizar ingeniero' }));
+    expect(await screen.findByRole('status')).toHaveTextContent('Invitación enviada a nueva@example.com.');
+    expect(apiFetch).toHaveBeenCalledWith('/api/admin/autorizados', expect.objectContaining({
+      method: 'POST', body: JSON.stringify({ email: 'nueva@example.com', rol: 'INGENIERO' }),
+    }));
+  });
+
+  it('authorizes another administrator after choosing that role', async () => {
+    const user = userEvent.setup();
+    render(<EngineerDashboard currentUser={{ role: 'ADMIN' }} />);
+    const access = screen.getByRole('button', { name: 'Autorizar acceso' });
+    expect(access).toBeVisible();
+    await user.click(access);
+    const form = within(screen.getByRole('region', { name: 'Nueva autorización' }));
+    expect(form.getByRole('radio', { name: 'Ingeniero' })).toBeChecked();
+    await user.click(form.getByRole('radio', { name: 'Administrador' }));
+    expect(form.getByText(/necesita una cuenta con este correo verificado/)).toBeVisible();
+    await user.type(form.getByLabelText('Correo electrónico'), '  ADMIN@EXAMPLE.COM  ');
+    apiFetch.mockResolvedValueOnce({ id: 5, rol: 'ADMIN', activo: true });
+    await user.click(form.getByRole('button', { name: 'Autorizar administrador' }));
+    expect(await form.findByRole('status')).toHaveTextContent('Acceso de administrador autorizado para admin@example.com.');
+    expect(apiFetch).toHaveBeenCalledWith('/api/admin/autorizados', expect.objectContaining({
+      method: 'POST', body: JSON.stringify({ email: 'admin@example.com', rol: 'ADMIN' }),
+    }));
   });
 
   it('registers as an engineer with a client name, copies the code and retries only failed files', async () => {
@@ -167,6 +217,39 @@ describe('compatibilidad del panel de obras', () => {
     expect(apiFetch.mock.calls.filter(([path]) => path === '/api/panel/obras/17/fotos')).toHaveLength(2);
   });
 
+  it('confirms PDF deletion and retains the document if the request fails', async () => {
+    const user = userEvent.setup();
+    const path = '/api/panel/obras/17/documentos';
+    let attempts = 0;
+    apiFetch.mockImplementation(async (route, options) => {
+      if (route === '/api/panel/obras') return [first];
+      if (route === '/api/panel/obras/17/fotos') return [];
+      if (route === path) return [{ id: 5, nombre: 'plano.pdf' }, { id: 6, nombre: 'acta.pdf' }];
+      if (route === path + '/5' && options?.method === 'DELETE') {
+        if (++attempts === 1) throw Object.assign(new Error('Sin permiso'), { status: 403 });
+        return null;
+      }
+      throw new Error('Solicitud no esperada: ' + route);
+    });
+    render(<EngineerDashboard currentUser={{ role: 'INGENIERO' }} />);
+    await user.click(await screen.findByRole('button', { name: /Fotos y documentos/ }));
+    const documents = within(screen.getByRole('region', { name: 'Documentos de la obra' }));
+    const remove = await documents.findByRole('button', { name: 'Eliminar documento plano.pdf' });
+    await user.click(remove);
+    await user.click(documents.getByRole('button', { name: 'Cancelar' }));
+    expect(attempts).toBe(0);
+
+    await user.click(remove);
+    await user.click(documents.getByRole('button', { name: 'Confirmar eliminación de documento' }));
+    expect(await documents.findByRole('alert')).toHaveTextContent('no tiene permiso');
+    expect(documents.getByRole('button', { name: 'Ver plano.pdf' })).toBeInTheDocument();
+
+    await user.click(documents.getByRole('button', { name: 'Confirmar eliminación de documento' }));
+    await waitFor(() => expect(documents.queryByRole('button', { name: 'Ver plano.pdf' })).not.toBeInTheDocument());
+    expect(documents.getByRole('button', { name: 'Ver acta.pdf' })).toBeVisible();
+    expect(apiFetch).toHaveBeenCalledWith(path + '/5', { method: 'DELETE' });
+  });
+
   it('does not expose user management in the works panel', async () => {
     render(<EngineerDashboard currentUser={{ role: 'ADMIN' }} onLogout={vi.fn()} />);
     await screen.findByRole('heading', { name: 'Obra Norte' });
@@ -220,7 +303,10 @@ describe('compatibilidad del panel de obras', () => {
     const editor = screen.getByRole('dialog', { name: 'Editar datos de la obra' });
     fireEvent.change(within(editor).getByLabelText('Cliente'), { target: { value: '  Empresa actualizada  ' } });
     await user.click(within(editor).getByRole('button', { name: /Guardar cambios/ }));
-    expect(await screen.findByText('Empresa actualizada')).toBeInTheDocument();
+    expect(await screen.findByText('Obra Obra Norte actualizada.')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: /Editar/ }));
+    expect(within(screen.getByRole('dialog', { name: 'Editar datos de la obra' }))
+      .getByLabelText('Cliente')).toHaveValue('Empresa actualizada');
     expect(apiFetch).toHaveBeenCalledWith('/api/panel/obras/17', {
       method: 'PATCH', body: JSON.stringify({ cliente: 'Empresa actualizada' }),
     });

@@ -49,7 +49,9 @@ function renderPage(routeKey) {
     case 'verify-email':
       return <VerifyEmailPage />;
     case 'reset-password':
-      return <VerifyEmailPage recovery />;
+      return <VerifyEmailPage key="recovery" recovery />;
+    case 'aceptar-invitacion':
+      return <VerifyEmailPage key="invite" invite />;
     default:
       return /^section-[0-9]+$/.test(routeKey) ? <PrivacyPolicyPage /> : <AppShell />;
   }

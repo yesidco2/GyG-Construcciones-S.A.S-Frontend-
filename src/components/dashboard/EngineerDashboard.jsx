@@ -17,6 +17,7 @@ import {
 import ProjectDocuments, { DocumentInput, uploadDocuments } from '../ProjectDocuments';
 import { apiFetch } from '../../services/api';
 import ProfileEditor from './ProfileEditor';
+import AuthorizeAccessForm from './AuthorizeAccessForm';
 
 import ProjectPhotos, { ProjectPhotoInput } from './ProjectPhotos';
 import ClientPicker from './ClientPicker';
@@ -58,7 +59,7 @@ export default function EngineerDashboard({ currentUser, onLogout }) {
   const [projects, setProjects] = useState([]);
   const [isLoadingProjects, setIsLoadingProjects] = useState(true);
   const [projectsError, setProjectsError] = useState('');
-  const [activeTab, setActiveTab] = useState('list'); // 'list' | 'create' | 'session'
+  const [activeTab, setActiveTab] = useState('list');
   const [notification, setNotification] = useState(null);
 
   // Galería de la obra
@@ -359,7 +360,7 @@ export default function EngineerDashboard({ currentUser, onLogout }) {
         return;
       }
       const updated = await updateProject(editingProject, changes);
-      setProjects((current) => current.map((item) => item.id === updated.id ? { ...updated, trackingCode: updated.trackingCode || item.trackingCode } : item));
+      setProjects((current) => current.map((item) => item.id === updated.id ? { ...updated, trackingCode: updated.trackingCode || item.trackingCode, createdBy: updated.createdBy || item.createdBy } : item));
       setEditingProject(null);
       setProjectEdits(null);
       showNotification(`Obra ${updated.name} actualizada.`);
@@ -530,6 +531,17 @@ export default function EngineerDashboard({ currentUser, onLogout }) {
           <span>Crear Proyecto con Código</span>
         </button>}
 
+        {isAdmin && (
+          <button type="button" onClick={() => setActiveTab('authorizations')}
+            aria-pressed={activeTab === 'authorizations'}
+            className={`portal-workspace-tab ${activeTab === 'authorizations'
+              ? 'bg-primary text-white shadow-sm'
+              : 'bg-surface text-secondary hover:text-primary hover:bg-surface-variant/60'}`}>
+            <span aria-hidden="true" className="material-symbols-outlined text-[16px]">person_add</span>
+            <span>Autorizar acceso</span>
+          </button>
+        )}
+
         <button
           type="button"
           onClick={() => setActiveTab('session')}
@@ -544,6 +556,8 @@ export default function EngineerDashboard({ currentUser, onLogout }) {
           <span>Auditoría y sesión</span>
         </button>
       </nav>
+
+      {isAdmin && activeTab === 'authorizations' && <AuthorizeAccessForm />}
 
       {/* VISTA 1: LISTADO Y EDICIÓN DE AVANCES */}
       {pendingPhotos.map(({ project, failed }) => (
@@ -621,8 +635,8 @@ export default function EngineerDashboard({ currentUser, onLogout }) {
                       <h3 className="font-headline-sm text-headline-sm text-primary mt-1">
                         {project.name}
                       </h3>
-                      <p className="text-sm text-secondary mt-0.5">
-                        Cliente: <strong>{project.client}</strong>
+                      <p className="mt-0.5 break-words text-sm text-secondary">
+                        {project.createdBy ? <>Obra creada por <strong>{project.createdBy}</strong></> : 'Autoría no disponible'}
                       </p>
                       <p className="mt-1 text-sm text-secondary">
                         Código de seguimiento{' '}
@@ -1098,15 +1112,15 @@ export default function EngineerDashboard({ currentUser, onLogout }) {
       {photoModalProject && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
           <div className="w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-2xl border border-surface-variant animate-in fade-in zoom-in-95 duration-200">
-            <div role="dialog" aria-modal="true" aria-label="Galería fotográfica de la obra" onKeyDown={(event) => { if (event.key === 'Escape') setPhotoModalProject(null); }} className="p-6 space-y-5 max-h-[90dvh] overflow-y-auto">
+            <div role="dialog" aria-modal="true" aria-labelledby="project-files-title" onKeyDown={(event) => { if (event.key === 'Escape') setPhotoModalProject(null); }} className="p-4 sm:p-6 space-y-5 max-h-[90dvh] overflow-y-auto">
               <div className="flex items-center justify-between pb-3 border-b border-surface-variant">
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="font-mono text-xs font-bold bg-primary text-white px-2 py-0.5 rounded">
                       #{photoModalProject.id}
                     </span>
-                    <h3 className="font-headline-sm text-headline-sm text-primary">
-                      Galería Fotográfica de la Obra
+                    <h3 id="project-files-title" className="font-headline-sm text-headline-sm text-primary">
+                      Fotos y documentos de la obra
                     </h3>
                   </div>
                   <p className="text-sm text-secondary mt-0.5">{photoModalProject.name}</p>
