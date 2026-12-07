@@ -346,7 +346,8 @@
   .portal-workspace-view { animation: portal-enter 220ms cubic-bezier(.22,1,.36,1) both; }
 }
 
-.portal-profile-form {
+.portal-profile-form,
+.portal-authorization-form {
   display: grid;
   gap: 1rem;
   padding: clamp(1rem, 2.4vw, 2rem);
@@ -354,10 +355,18 @@
   border-radius: .45rem;
   background: #fff;
 }
-.portal-profile-header { display: flex; align-items: center; gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--portal-line); }
+.portal-profile-header, .portal-authorization-header { padding-bottom: 1rem; border-bottom: 1px solid var(--portal-line); }
+.portal-profile-header { display: flex; align-items: center; gap: 1rem; }
 .portal-profile-avatar { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; flex: none; border-radius: .5rem; background: #edf3f7; color: var(--portal-navy); object-fit: cover; }
-.portal-profile-form label { @apply text-body-sm font-bold; color: var(--portal-navy); }
-.portal-profile-name, .portal-profile-file {
+.portal-profile-form label, .portal-authorization-label { @apply text-body-sm font-bold; color: var(--portal-navy); }
+.portal-authorization-role {
+  border: 1px solid var(--portal-line);
+  background: #f5f8fa;
+  color: var(--portal-navy);
+}
+.portal-authorization-role:has(:checked) { border-color: var(--portal-navy); background: #edf3f7; }
+.portal-authorization-role:hover { border-color: var(--portal-navy); }
+.portal-profile-name, .portal-profile-file, .portal-authorization-email {
   @apply text-body-md;
   display: block;
   width: 100%;
@@ -367,11 +376,11 @@
   border-radius: .45rem;
   background: #f5f8fa;
 }
-.portal-profile-name { padding: .65rem .75rem; }
+.portal-profile-name, .portal-authorization-email { padding: .65rem .75rem; }
 .portal-profile-file { padding: .35rem; color: #405771; }
 .portal-profile-file::file-selector-button { padding: .55rem .65rem; margin-inline-end: .6rem; border: 0; border-radius: .3rem; background: #e5edf4; color: var(--portal-navy); font-weight: 700; cursor: pointer; }
-.portal-profile-save { @apply text-body-sm font-bold; justify-self: start; min-height: 44px; padding: .65rem 1rem; border-radius: .45rem; background: var(--portal-orange); color: white; }
-.portal-profile-save:disabled { background: #e5edf4; color: #405771; }
+.portal-profile-save, .portal-authorization-submit { @apply text-body-sm font-bold; justify-self: start; min-height: 44px; padding: .65rem 1rem; border-radius: .45rem; background: var(--portal-orange); color: white; }
+.portal-profile-save:disabled, .portal-authorization-submit:disabled { background: #e5edf4; color: #405771; }
 @media (min-width: 768px) {
   .portal-hero h1, .portal-consult-content h1 { @apply text-headline-xl; }
   .portal-hero p { @apply text-body-lg; }

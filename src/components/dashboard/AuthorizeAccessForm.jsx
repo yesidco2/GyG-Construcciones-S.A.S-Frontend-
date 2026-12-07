@@ -61,35 +61,37 @@ export default function AuthorizeAccessForm() {
 
   return (
     <section ref={section} tabIndex={-1} aria-labelledby="authorize-access-title"
-      className="max-w-xl scroll-m-4 rounded-xl border border-outline-variant bg-surface p-4 sm:p-6">
-      <h3 id="authorize-access-title" className="font-headline-sm text-headline-sm text-primary">Nueva autorización</h3>
-      <form onSubmit={submit} className="mt-5 max-w-lg space-y-4">
-        <fieldset disabled={busy} aria-describedby="authorization-role-help">
-          <legend className="mb-2 block text-sm font-semibold text-secondary">Rol en el portal</legend>
-          <div className="grid gap-2 min-[380px]:grid-cols-2">
+      className="portal-authorization-form w-full max-w-[45rem] scroll-m-4 focus:outline-none">
+      <header className="portal-authorization-header portal-workspace-heading">
+        <h3 id="authorize-access-title">Nueva autorización</h3>
+      </header>
+      <form onSubmit={submit} className="space-y-5">
+        <fieldset disabled={busy} aria-describedby="authorization-role-help" className="min-w-0">
+          <legend className="portal-authorization-label mb-2.5">Rol en el portal</legend>
+          <div className="grid gap-2.5 min-[480px]:grid-cols-2">
             {roles.map(({ value, label }) => (
-              <label key={value} className="flex min-h-11 items-center gap-2 rounded-lg border border-outline-variant bg-white px-3 py-2.5 text-sm font-semibold text-primary has-[:checked]:border-primary">
+              <label key={value} className="portal-authorization-role flex min-h-14 cursor-pointer items-center gap-2.5 rounded-lg px-4 py-3 text-base font-semibold has-[:disabled]:cursor-wait sm:min-h-16">
                 <input type="radio" name="role" value={value} checked={role === value}
-                  className="h-4 w-4 shrink-0 accent-primary"
+                  className="h-5 w-5 shrink-0 accent-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
                   onChange={() => { setRole(value); setError(''); setResult(''); }} />
                 {label}
               </label>
             ))}
           </div>
-          <p id="authorization-role-help" className="mt-2 text-sm text-secondary">
+          <p id="authorization-role-help" className="mt-2.5 text-body-sm">
             {authorizingAdmin
               ? 'El nuevo administrador podrá gestionar obras y autorizar accesos. Para ingresar, necesita una cuenta con este correo verificado.'
               : 'El ingeniero podrá crear obras y gestionar las que tenga asignadas. Si todavía no tiene cuenta, recibirá una invitación.'}
           </p>
         </fieldset>
         <div>
-          <label htmlFor="authorization-email" className="mb-1 block text-sm font-semibold text-secondary">Correo electrónico</label>
+          <label htmlFor="authorization-email" className="portal-authorization-label block">Correo electrónico</label>
           <input id="authorization-email" name="email" type="email" autoComplete="off"
             required maxLength={254} disabled={busy}
-            className="min-h-11 w-full rounded-lg border border-outline-variant bg-surface px-3 py-2 text-primary focus:border-primary" />
+            className="portal-authorization-email" />
         </div>
         <button type="submit" disabled={busy}
-          className="min-h-11 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
+          className="portal-authorization-submit enabled:hover:brightness-90">
           {busy ? 'Autorizando…' : authorizingAdmin ? 'Autorizar administrador' : 'Autorizar ingeniero'}
         </button>
         {result && <p role="status" className="break-words text-sm text-primary">{result}</p>}
