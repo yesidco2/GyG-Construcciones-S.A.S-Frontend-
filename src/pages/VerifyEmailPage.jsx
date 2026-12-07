@@ -1,8 +1,10 @@
 ﻿import { useState } from 'react';
 import { auth } from '../services/supabase';
+import { fetchProfile } from '../services/authService';
 import AuthPanel from '../components/auth/AuthPanel';
 
-export default function VerifyEmailPage({ recovery = false }) {
+export default function VerifyEmailPage({ recovery = false, invite = false }) {
+  const needsPassword = recovery || invite;
   const [token] = useState(() => new URLSearchParams(window.location.search).get('token_hash'));
   const [password, setPassword] = useState('');
   const [visible, setVisible] = useState(false);
@@ -16,27 +18,33 @@ export default function VerifyEmailPage({ recovery = false }) {
     if (busy || !auth || !token) return;
     setBusy(true);
     setError('');
+    let emailVerified = verified;
     try {
-      if (!verified) {
+      if (!emailVerified) {
         const result = await auth.verifyOtp({
           token_hash: token,
-          type: recovery ? 'recovery' : 'email',
+          type: invite ? 'invite' : recovery ? 'recovery' : 'email',
         });
         if (result.error) throw result.error;
         const url = new URL(window.location.href);
         url.searchParams.delete('token_hash');
         window.history.replaceState(null, '', url);
+        emailVerified = true;
         setVerified(true);
       }
-      if (recovery) {
+      if (needsPassword) {
         const result = await auth.updateUser({ password });
         if (result.error) throw result.error;
+      }
+      if (invite) {
+        // If the API is temporarily unavailable, the next verified login links the authorization.
+        await fetchProfile().catch(() => {});
       }
       await auth.signOut({ scope: 'local' });
       setPassword('');
       setComplete(true);
     } catch {
-      setError(recovery && verified
+      setError(needsPassword && emailVerified
         ? 'No se pudo actualizar la contraseña. Revisa los requisitos e inténtalo de nuevo.'
         : 'No se pudo completar la solicitud. Si el enlace expiró, solicita uno nuevo.');
     } finally {
@@ -46,16 +54,16 @@ export default function VerifyEmailPage({ recovery = false }) {
 
   return (
     <main className="grid min-h-dvh content-center bg-background px-3 pb-8 pt-24 sm:px-5">
-      <AuthPanel title={recovery ? 'Crear nueva contraseña' : 'Verificar correo electrónico'}
-        icon={recovery ? 'lock_reset' : 'mark_email_read'}>
+      <AuthPanel title={invite ? 'Aceptar invitación' : recovery ? 'Crear nueva contraseña' : 'Verificar correo electrónico'}
+        icon={needsPassword ? 'lock_reset' : 'mark_email_read'}>
         {complete && <p role="status" className="rounded-lg bg-green-50 p-3 text-sm font-semibold text-green-800">
-          {recovery ? 'Contraseña actualizada.' : 'Correo verificado.'}
+          {invite ? 'Invitación aceptada. Ya puedes iniciar sesión.' : recovery ? 'Contraseña actualizada.' : 'Correo verificado.'}
         </p>}
         {!token && <p role="alert" className="rounded-lg bg-surface p-3 text-sm">El enlace está incompleto. Solicita uno nuevo.</p>}
         {error && <p role="alert" className="mb-4 rounded-lg bg-error-container p-3 text-sm text-error">{error}</p>}
         {!complete && auth && token && (
           <form onSubmit={submit} className="space-y-4">
-            {recovery && (
+            {needsPassword && (
               <div>
                 <label htmlFor="new-password" className="block text-sm font-semibold text-primary">Nueva contraseña</label>
                 <div className="relative mt-1.5">
@@ -73,7 +81,7 @@ export default function VerifyEmailPage({ recovery = false }) {
             )}
             <button type="submit" disabled={busy}
               className="w-full rounded-lg bg-industrial-orange px-4 py-3 text-sm font-semibold text-white hover:bg-on-tertiary-fixed-variant disabled:opacity-60">
-              {busy ? 'Procesando…' : recovery ? 'Guardar contraseña' : 'Confirmar mi correo'}
+              {busy ? 'Procesando…' : needsPassword ? 'Guardar contraseña' : 'Confirmar mi correo'}
             </button>
           </form>
         )}

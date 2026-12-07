@@ -19,6 +19,7 @@ function mapProject(project) {
     name: project.nombre || project.name || '',
     category: project.categoria || project.category || '',
     client: project.cliente || project.client || '',
+    createdBy: project.creadoPor?.trim() || '',
     progress: Number(project.progreso ?? project.porcentajeAvance ?? project.progress ?? 0),
     status: project.estado || project.status || '',
     startDate: project.fechaInicio || project.startDate || '',

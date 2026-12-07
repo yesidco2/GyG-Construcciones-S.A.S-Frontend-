@@ -17,6 +17,7 @@ import {
 import ProjectDocuments, { DocumentInput, uploadDocuments } from '../ProjectDocuments';
 import { apiFetch } from '../../services/api';
 import ProfileEditor from './ProfileEditor';
+import AddEngineerForm from './AddEngineerForm';
 
 import ProjectPhotos, { ProjectPhotoInput } from './ProjectPhotos';
 import ClientPicker from './ClientPicker';
@@ -359,7 +360,7 @@ export default function EngineerDashboard({ currentUser, onLogout }) {
         return;
       }
       const updated = await updateProject(editingProject, changes);
-      setProjects((current) => current.map((item) => item.id === updated.id ? { ...updated, trackingCode: updated.trackingCode || item.trackingCode } : item));
+      setProjects((current) => current.map((item) => item.id === updated.id ? { ...updated, trackingCode: updated.trackingCode || item.trackingCode, createdBy: updated.createdBy || item.createdBy } : item));
       setEditingProject(null);
       setProjectEdits(null);
       showNotification(`Obra ${updated.name} actualizada.`);
@@ -530,6 +531,17 @@ export default function EngineerDashboard({ currentUser, onLogout }) {
           <span>Crear Proyecto con Código</span>
         </button>}
 
+        {isAdmin && (
+          <button type="button" onClick={() => setActiveTab('engineers')}
+            aria-pressed={activeTab === 'engineers'}
+            className={`portal-workspace-tab ${activeTab === 'engineers'
+              ? 'bg-primary text-white shadow-sm'
+              : 'bg-surface text-secondary hover:text-primary hover:bg-surface-variant/60'}`}>
+            <span aria-hidden="true" className="material-symbols-outlined text-[16px]">person_add</span>
+            <span>Agregar ingeniero</span>
+          </button>
+        )}
+
         <button
           type="button"
           onClick={() => setActiveTab('session')}
@@ -544,6 +556,8 @@ export default function EngineerDashboard({ currentUser, onLogout }) {
           <span>Auditoría y sesión</span>
         </button>
       </nav>
+
+      {isAdmin && activeTab === 'engineers' && <AddEngineerForm />}
 
       {/* VISTA 1: LISTADO Y EDICIÓN DE AVANCES */}
       {pendingPhotos.map(({ project, failed }) => (
@@ -624,6 +638,11 @@ export default function EngineerDashboard({ currentUser, onLogout }) {
                       <p className="text-sm text-secondary mt-0.5">
                         Cliente: <strong>{project.client}</strong>
                       </p>
+                      {isAdmin && project.createdBy && (
+                        <p className="mt-0.5 break-words text-sm text-secondary">
+                          Obra creada por <strong>{project.createdBy}</strong>
+                        </p>
+                      )}
                       <p className="mt-1 text-sm text-secondary">
                         Código de seguimiento{' '}
                         {project.trackingCode ? (

@@ -32,6 +32,7 @@ describe('compatibilidad del panel de obras', () => {
     const north = await screen.findByRole('slider', { name: 'Avance de Obra Norte' });
     const south = screen.getByRole('slider', { name: 'Avance de Obra Sur' });
     expect(screen.getByRole('button', { name: /Crear Proyecto/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Agregar ingeniero' })).not.toBeInTheDocument();
     expect(apiFetch.mock.calls.map(([path]) => path)).not.toContain('/api/panel/obras/clientes');
 
     fireEvent.change(north, { target: { value: '80' } });
@@ -98,6 +99,34 @@ describe('compatibilidad del panel de obras', () => {
     expect(await screen.findByText('JH7MPR4XNTU8W3KDSF9YQVCZ6L2ABEGT')).toBeInTheDocument();
     expect(screen.getByText(/Código de seguimiento no disponible/)).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /Regenerar código/ })).toHaveLength(2);
+  });
+
+  it('shows the creator only when provided and keeps it after saving progress', async () => {
+    apiFetch.mockResolvedValueOnce([{ ...first, creadoPor: 'Sandra Gómez' }, second]);
+    apiFetch.mockResolvedValueOnce([]);
+    const user = userEvent.setup();
+    render(<EngineerDashboard currentUser={{ role: 'ADMIN' }} />);
+    expect(await screen.findByText(/Obra creada por/)).toHaveTextContent('Obra creada por Sandra Gómez');
+    expect(screen.getAllByText(/Obra creada por/)).toHaveLength(1);
+    const slider = screen.getByRole('slider', { name: 'Avance de Obra Norte' });
+    fireEvent.change(slider, { target: { value: '80' } });
+    await user.click(within(slider.closest('.space-y-3')).getByRole('button', { name: 'Guardar avance' }));
+    expect(await screen.findByText('Avance de Obra Norte actualizado al 80%.')).toBeVisible();
+    expect(screen.getByText(/Obra creada por/)).toHaveTextContent('Obra creada por Sandra Gómez');
+  });
+
+  it('submits a normalized email from the admin panel and reports the invitation', async () => {
+    const user = userEvent.setup();
+    render(<EngineerDashboard currentUser={{ role: 'ADMIN' }} />);
+    await screen.findByRole('heading', { name: 'Obra Norte' });
+    await user.click(screen.getByRole('button', { name: 'Agregar ingeniero' }));
+    await user.type(screen.getByLabelText('Correo del ingeniero'), '  NUEVA@EXAMPLE.COM  ');
+    apiFetch.mockResolvedValueOnce({ estadoAlta: 'INVITADO' });
+    await user.click(screen.getByRole('button', { name: 'Confirmar alta' }));
+    expect(await screen.findByRole('status')).toHaveTextContent('Invitación enviada a nueva@example.com.');
+    expect(apiFetch).toHaveBeenCalledWith('/api/admin/autorizados', expect.objectContaining({
+      method: 'POST', body: JSON.stringify({ email: 'nueva@example.com', rol: 'INGENIERO' }),
+    }));
   });
 
   it('registers as an engineer with a client name, copies the code and retries only failed files', async () => {
