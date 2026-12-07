@@ -117,6 +117,31 @@ describe('compatibilidad del panel de obras', () => {
     expect(screen.getByText('Sandra Gómez')).toBeVisible();
   });
 
+  it('updates the author shown on existing projects after saving a profile name', async () => {
+    const email = 'ingeniera@example.com';
+    let author = email;
+    apiFetch.mockImplementation(async (path) => {
+      if (path === '/api/panel/obras') return [{ ...first, creadoPor: author }];
+      if (path === '/api/panel/obras/estados') return ['PLANIFICADA'];
+      if (path === '/api/panel/perfil') {
+        author = 'Sandra Gómez';
+        return null;
+      }
+      throw new Error('Solicitud no esperada: ' + path);
+    });
+
+    const user = userEvent.setup();
+    render(<EngineerDashboard currentUser={{ role: 'INGENIERO', email }} />);
+    expect(await screen.findByText(email, { selector: 'strong' })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Personalizar mi perfil' }));
+    await user.type(screen.getByRole('textbox', { name: 'Nombre' }), 'Sandra Gómez');
+    await user.click(screen.getByRole('button', { name: 'Guardar perfil' }));
+    expect(await screen.findByText('Perfil actualizado.')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: /Gestión de Proyectos/ }));
+    expect(await screen.findByText('Sandra Gómez', { selector: 'strong' })).toBeVisible();
+    expect(screen.queryByText(email, { selector: 'strong' })).not.toBeInTheDocument();
+  });
+
   it('submits a normalized email from the admin panel and reports the invitation', async () => {
     const user = userEvent.setup();
     render(<EngineerDashboard currentUser={{ role: 'ADMIN' }} />);

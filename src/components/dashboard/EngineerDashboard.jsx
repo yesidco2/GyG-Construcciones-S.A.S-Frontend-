@@ -956,7 +956,10 @@ export default function EngineerDashboard({ currentUser, onLogout }) {
         <div className="portal-workspace-view portal-session-grid">
           <div className="portal-session-profile">
             <ProfileEditor name={profileName} avatar={avatar} onSaved={(name, changedPhoto) => {
-              if (name) setProfileName(name);
+              if (name && name !== profileName) {
+                setProfileName(name);
+                loadProjects();
+              }
               if (changedPhoto) setAvatarRevision((value) => value + 1);
             }} />
           </div>
