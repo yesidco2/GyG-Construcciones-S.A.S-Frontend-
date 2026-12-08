@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import QuoteDetails, { Icon, QuoteItems, quantityError } from '../components/QuoteDetails';
 import { getQuoteCatalog, getQuotePdf, previewQuote } from '../services/quoteService';
+import { describeRequestError } from '../services/requestErrors';
 import { POLICY_URL } from '../config/privacy';
 import './quote.css';
 
@@ -15,15 +16,6 @@ function Field({ name, label, optional, error, value, onChange, multiline, ...pr
       aria-describedby={error ? id + '-error' : undefined} onChange={event => onChange(name, event.target.value)} />
     {error && <small className="quote-field-error" id={id + '-error'}>{error}</small>}
   </div>;
-}
-
-function errorMessage(error, fallback) {
-  if (error.status === 429) return error.retryAfter > 0
-    ? 'Has realizado varias consultas. Vuelve a intentarlo en ' + error.retryAfter + ' segundos.'
-    : 'Has realizado varias consultas. Espera un momento y vuelve a intentarlo.';
-  if (error.name === 'TimeoutError') return 'La solicitud tardó demasiado. Vuelve a intentarlo.';
-  if (error.status >= 400 && error.status < 500) return error.message || fallback;
-  return fallback;
 }
 
 function validate(client, items) {
@@ -68,7 +60,7 @@ export default function QuotePage() {
         if (!controller.signal.aborted) setCatalog({ services, city, error: '' });
       } catch (error) {
         if (!controller.signal.aborted) setCatalog(previous => ({
-          ...previous, city, error: errorMessage(error, 'No se pudo cargar el tarifario. Reintenta para consultar los servicios disponibles.'),
+          ...previous, city, error: describeRequestError(error, 'No se pudo cargar el tarifario. Reintenta para consultar los servicios disponibles.'),
         }));
       }
     }, city ? 300 : 0);
@@ -151,7 +143,7 @@ export default function QuotePage() {
         window.requestAnimationFrame(() => heading.current?.focus());
       }
     } catch (error) {
-      if (!controller.signal.aborted) setNotice(errorMessage(error, 'No se pudo preparar la cotización. Tus datos siguen en el formulario.'));
+      if (!controller.signal.aborted) setNotice(describeRequestError(error, 'No se pudo preparar la cotización. Tus datos siguen en el formulario.'));
     } finally {
       request.current = null;
       if (!controller.signal.aborted) setBusy(false);
@@ -178,8 +170,8 @@ export default function QuotePage() {
     } catch (error) {
       if (!controller.signal.aborted && error.status === 409) {
         setOutdated(true);
-        setNotice('Cambió el tarifario o la configuración de la cotización. Actualiza la vista previa para revisar los valores vigentes.');
-      } else if (!controller.signal.aborted) setNotice(errorMessage(error, 'No se pudo generar el PDF. Vuelve a intentarlo.'));
+        setNotice('Actualiza la vista previa de la cotización para revisar los valores vigentes.');
+      } else if (!controller.signal.aborted) setNotice(describeRequestError(error, 'No se pudo generar el PDF. Vuelve a intentarlo.'));
     } finally {
       request.current = null;
       if (!controller.signal.aborted) setBusy(false);

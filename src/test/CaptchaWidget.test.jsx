@@ -30,7 +30,7 @@ describe('CaptchaWidget', () => {
     document.getElementById('gg-turnstile-script')?.remove();
   });
 
-  it('shows the provider error code and lets the user retry the widget', async () => {
+  it('hides the provider error code and lets the user retry the widget', async () => {
     const onToken = vi.fn();
     const onError = vi.fn();
     const { rerender } = render(
@@ -48,12 +48,12 @@ describe('CaptchaWidget', () => {
     widgetOptions['error-callback']('300010');
 
     expect(onToken).toHaveBeenLastCalledWith('');
-    expect(onError).toHaveBeenLastCalledWith(expect.stringContaining('300010'));
+    expect(onError).toHaveBeenLastCalledWith('No pudimos completar la verificación de seguridad. Inténtalo de nuevo.');
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: 'Reintentar CAPTCHA' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Reintentar verificación' })).toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Reintentar CAPTCHA' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Reintentar verificación' }));
 
     expect(reset).toHaveBeenCalledWith('widget-id');
     expect(onError).toHaveBeenLastCalledWith('');
@@ -69,7 +69,7 @@ describe('CaptchaWidget', () => {
       />,
     );
     expect(reset).toHaveBeenLastCalledWith('widget-id');
-    await waitFor(() => expect(screen.queryByRole('button', { name: 'Reintentar CAPTCHA' })).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Reintentar verificación' })).not.toBeInTheDocument());
   });
 
   it('retries a stale script tag when the Turnstile API is missing', async () => {
@@ -89,7 +89,7 @@ describe('CaptchaWidget', () => {
     const script = document.getElementById('gg-turnstile-script');
     await waitFor(() => expect(script).not.toHaveAttribute('data-loaded', 'true'));
     fireEvent.load(script);
-    await screen.findByRole('button', { name: 'Reintentar CAPTCHA' });
+    await screen.findByRole('button', { name: 'Reintentar verificación' });
 
     window.turnstile = {
       render: vi.fn((_container, options) => {
@@ -99,7 +99,7 @@ describe('CaptchaWidget', () => {
       reset,
       remove,
     };
-    fireEvent.click(screen.getByRole('button', { name: 'Reintentar CAPTCHA' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Reintentar verificación' }));
 
     await waitFor(() => expect(widgetOptions).not.toBeNull());
     expect(onError).toHaveBeenLastCalledWith('');

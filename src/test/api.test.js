@@ -133,7 +133,20 @@ describe('apiFetch', () => {
 
     await expect(apiFetch('/api/contacto')).rejects.toMatchObject({
       status: 400,
+      message: 'Revisa los datos ingresados e inténtalo de nuevo.',
       responseBody: body,
+    });
+  });
+
+  it('does not copy a plain-text error response into the exception message', async () => {
+    fetch.mockResolvedValueOnce({
+      ...response(502, null),
+      text: async () => 'Internal gateway diagnostic',
+    });
+
+    await expect(apiFetch('/api/institucional')).rejects.toMatchObject({
+      status: 502,
+      message: 'No se pudo completar la solicitud. Inténtalo de nuevo.',
     });
   });
 

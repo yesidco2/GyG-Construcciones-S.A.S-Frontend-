@@ -1,6 +1,11 @@
 import { useState } from 'react';
 import { friendlyAuthError, resetPassword } from '../../services/authService';
 
+const recoveryNotice = {
+  type: 'success',
+  message: 'Si podemos enviar la recuperación a ese correo, recibirás un enlace para restablecer tu contraseña.',
+};
+
 export default function ForgotPasswordModal({ isOpen, onClose }) {
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState({ type: '', message: '' });
@@ -19,23 +24,21 @@ export default function ForgotPasswordModal({ isOpen, onClose }) {
 
     try {
       await resetPassword(email);
-      setStatus({
-        type: 'success',
-        message: 'Si el correo está registrado y autorizado, recibirás un enlace para restablecer tu contraseña.',
-      });
+      setStatus(recoveryNotice);
     } catch (error) {
+      if (error?.code === 'auth/user-not-found') {
+        setStatus(recoveryNotice);
+        return;
+      }
       setStatus({
-        type: error?.code === 'auth/user-not-found' ? 'success' : 'error',
-        message:
-          error?.code === 'auth/user-not-found'
-            ? 'Si existe una cuenta asociada a ese correo, recibirás instrucciones para restablecer la contraseña.'
-            : error?.status === 429
-              ? 'Demasiadas solicitudes. Espera un momento e inténtalo de nuevo.'
-              : error?.status === 400
-                ? 'No fue posible procesar el correo. Verifica la dirección e inténtalo de nuevo.'
-              : error?.name === 'TimeoutError'
-                ? 'El envío tardó demasiado. Inténtalo nuevamente.'
-                : friendlyAuthError(error),
+        type: 'error',
+        message: error?.status === 429
+          ? 'Demasiadas solicitudes. Espera un momento e inténtalo de nuevo.'
+          : error?.status === 400
+            ? 'No fue posible procesar el correo. Verifica la dirección e inténtalo de nuevo.'
+            : error?.name === 'TimeoutError'
+              ? 'El envío tardó demasiado. Inténtalo nuevamente.'
+              : friendlyAuthError(error, 'No se pudo solicitar la recuperación. Inténtalo más tarde.'),
       });
     } finally {
       setIsSubmitting(false);

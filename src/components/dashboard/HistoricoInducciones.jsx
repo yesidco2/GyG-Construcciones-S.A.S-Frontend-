@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { apiFetch } from '../../services/api';
+import { describeRequestError } from '../../services/requestErrors';
 
 const etiquetas = { VALIDADA: 'Validada', POR_REVISAR: 'Por revisar', CORRECCION: 'Requiere corrección', PENDIENTE: 'Pendiente', NO_REALIZO: 'No realizó' };
 const fecha = (value) => value ? new Intl.DateTimeFormat('es-CO', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Bogota' }).format(new Date(value)) : '—';
@@ -16,7 +17,9 @@ export default function HistoricoInducciones({ base, refreshKey = 0 }) {
   useEffect(() => {
     const controller = new AbortController();
     const cargar = () => apiFetch(base + '/historico', { signal: controller.signal })
-      .then(setData).catch((e) => { if (!controller.signal.aborted) setError(e.message); });
+      .then(setData).catch((e) => {
+        if (!controller.signal.aborted) setError(describeRequestError(e, 'No pudimos cargar el histórico de inducciones.'));
+      });
     cargar();
     const timer = window.setInterval(cargar, 15000);
     return () => { controller.abort(); window.clearInterval(timer); };
@@ -26,7 +29,9 @@ export default function HistoricoInducciones({ base, refreshKey = 0 }) {
     if (!seleccion) { setDetalle(null); return undefined; }
     const controller = new AbortController();
     apiFetch(base + '/asignaciones/' + seleccion + '/historico', { signal: controller.signal })
-      .then(setDetalle).catch((e) => { if (!controller.signal.aborted) setError(e.message); });
+      .then(setDetalle).catch((e) => {
+        if (!controller.signal.aborted) setError(describeRequestError(e, 'No pudimos cargar los resultados de la jornada.'));
+      });
     return () => controller.abort();
   }, [base, seleccion]);
 
@@ -42,7 +47,9 @@ export default function HistoricoInducciones({ base, refreshKey = 0 }) {
       const href = URL.createObjectURL(blob); const link = document.createElement('a');
       link.href = href; link.download = `induccion-${tipo}-${seleccion}.pdf`; link.click(); URL.revokeObjectURL(href);
       const actualizado = await apiFetch(base + '/asignaciones/' + seleccion + '/historico'); setDetalle(actualizado);
-    } catch (e) { setError(e.message); } finally { setDescargando(''); }
+    } catch (e) {
+      setError(describeRequestError(e, 'No pudimos completar la descarga del informe. Inténtalo de nuevo.'));
+    } finally { setDescargando(''); }
   }
 
   const r = data.resumen || {};

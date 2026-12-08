@@ -40,7 +40,7 @@ it('busca a la persona, conserva aciertos y reintenta la foto con la misma refer
     if (options.method === 'POST') {
       expect(options.body.get('referencia')).toBe(referencia);
       expect(options.body.get('archivo').name).toBe('foto.png');
-      if (++uploads === 1) throw new Error('Falló la carga');
+      if (++uploads === 1) throw new Error('Detalle interno de la carga');
       estado = 'POR_REVISAR';
       return null;
     }
@@ -75,7 +75,7 @@ it('busca a la persona, conserva aciertos y reintenta la foto con la misma refer
   });
   expect(await screen.findByAltText('Vista previa del EPP')).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Enviar entrega' }));
-  expect(await screen.findByRole('alert')).toHaveTextContent('Falló la carga');
+  expect(await screen.findByRole('alert')).toHaveTextContent('No pudimos enviar la entrega. Inténtalo de nuevo.');
   expect(screen.getByText('Correcta · Antes de iniciar')).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Enviar entrega' }));
   expect(await screen.findByText('Por revisar')).toBeInTheDocument();

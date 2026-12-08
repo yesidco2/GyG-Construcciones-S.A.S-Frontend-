@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { apiFetch } from '../services/api';
+import { describeRequestError } from '../services/requestErrors';
 import { boton, campo, estados, Foto, json, secundario, tarjeta } from '../components/InduccionUI';
 
 export default function InduccionTrabajadorPage({ asignacion }) {
@@ -24,7 +25,7 @@ export default function InduccionTrabajadorPage({ asignacion }) {
         .then(setLista)
         .catch((e) => {
           if (controller.signal.aborted) return;
-          setError(e.message);
+          if (e.status !== 404) setError(describeRequestError(e, 'No pudimos cargar la lista de participantes. Inténtalo de nuevo.'));
           if (e.status === 404) setCerrada(true);
         });
     }, 180);
@@ -41,7 +42,9 @@ export default function InduccionTrabajadorPage({ asignacion }) {
       headers: { 'X-Induccion-Token': token }, signal: controller.signal,
     }).then(setEntrega).catch((e) => {
       if (controller.signal.aborted) return;
-      setError(e.status === 403 ? 'Tu acceso temporal venció. Ingresa tu PIN de nuevo.' : e.message);
+      setError(e.status === 403
+        ? 'Tu acceso temporal venció. Ingresa tu PIN de nuevo.'
+        : describeRequestError(e, 'No pudimos consultar tu inducción. Inténtalo de nuevo.'));
       if (e.status === 404) setCerrada(true);
       if ([403, 404].includes(e.status)) {
         setToken('');
@@ -57,14 +60,16 @@ export default function InduccionTrabajadorPage({ asignacion }) {
     };
   }, [base, token]);
 
-  async function ejecutar(fn) {
+  async function ejecutar(fn, fallback) {
     if (ocupado) return;
     setOcupado(true);
     setError('');
     try {
       await fn();
     } catch (e) {
-      setError(e.status === 403 ? 'Tu acceso temporal venció. Ingresa tu PIN de nuevo.' : e.message);
+      setError(e.status === 403
+        ? token ? 'Tu acceso temporal venció. Ingresa tu PIN de nuevo.' : 'No pudimos validar tu acceso. Revisa tu PIN e inténtalo de nuevo.'
+        : describeRequestError(e, fallback));
       if (e.status === 404) setCerrada(true);
       if ([403, 404].includes(e.status)) {
         setToken('');
@@ -88,7 +93,7 @@ export default function InduccionTrabajadorPage({ asignacion }) {
       setPin('');
       setEntrega(await propia('/entrega', {}, acceso.token));
       setToken(acceso.token);
-    });
+    }, 'No pudimos abrir tu inducción. Inténtalo de nuevo.');
   }
 
   async function responder(pregunta, opcion) {
@@ -98,7 +103,7 @@ export default function InduccionTrabajadorPage({ asignacion }) {
         ...actual,
         respuestas: [...actual.respuestas.filter((r) => r.pregunta !== pregunta), respuesta],
       }));
-    });
+    }, 'No pudimos guardar tu respuesta. Inténtalo de nuevo.');
   }
 
   async function enviar(event) {
@@ -111,7 +116,7 @@ export default function InduccionTrabajadorPage({ asignacion }) {
       setEntrega(await propia('/entrega'));
       setFoto(null);
       setEnviada(null);
-    });
+    }, 'No pudimos enviar la entrega. Inténtalo de nuevo.');
   }
 
   const editable = entrega && ['PENDIENTE', 'CORRECCION'].includes(entrega.estado);

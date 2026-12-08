@@ -159,7 +159,7 @@ export default function LoginPage() {
     if (loginInFlight.current || Date.now() < lockoutUntil) return;
     setError('');
     if (!captchaToken) {
-      setCaptchaStatus('Completa la verificación CAPTCHA antes de iniciar sesión.');
+      setCaptchaStatus('Completa la verificación de seguridad antes de iniciar sesión.');
       return;
     }
     loginInFlight.current = true;
@@ -202,7 +202,7 @@ export default function LoginPage() {
       await logout();
       setError('');
     } catch (logoutError) {
-      setError(friendlyAuthError(logoutError));
+      setError(friendlyAuthError(logoutError, 'No se pudo cerrar sesión. Inténtalo de nuevo.'));
     }
   };
 
@@ -214,7 +214,7 @@ export default function LoginPage() {
       await sendVerificationEmail(email.trim());
       setVerificationMessage('Correo de verificación enviado. Revisa también la carpeta de correo no deseado.');
     } catch (verificationSendError) {
-      setVerificationError(friendlyAuthError(verificationSendError));
+      setVerificationError(friendlyAuthError(verificationSendError, 'No se pudo enviar el correo de verificación. Inténtalo más tarde.'));
     } finally {
       setVerificationAction('');
     }
@@ -241,7 +241,7 @@ export default function LoginPage() {
       <AccessMessage
         icon="cloud_off"
         title="No se pudo validar tu perfil"
-        message="El servidor no respondió o no fue posible consultar tus permisos. Verifica que el backend esté disponible e inténtalo de nuevo."
+        message="Vuelve a iniciar sesión. Si el problema continúa, contacta al administrador."
         onLogout={handleLogout}
         error
       />
@@ -313,7 +313,7 @@ export default function LoginPage() {
               {!isAuthConfigured && (
                 <div role="alert" className="mb-5 flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
                   <span className="material-symbols-outlined text-base">info</span>
-                  <span>Supabase Auth no está configurado. Completa las variables VITE_SUPABASE_* del archivo .env y reinicia Vite.</span>
+                  <span>El inicio de sesión no está disponible en este momento. Inténtalo más tarde.</span>
                 </div>
               )}
               {error && (

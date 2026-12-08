@@ -105,26 +105,19 @@ function parseServerFieldErrors(responseBody) {
   const issues = Array.isArray(rawIssues)
     ? rawIssues
     : rawIssues && typeof rawIssues === 'object'
-      ? Object.entries(rawIssues).map(([campo, motivo]) => ({ campo, motivo }))
+      ? Object.keys(rawIssues)
       : [];
 
   return issues.reduce((result, issue) => {
     const field = typeof issue === 'string' ? issue : issue?.campo ?? issue?.field ?? issue?.name;
-    const reason = typeof issue === 'object'
-      ? issue?.motivo ?? issue?.reason ?? issue?.message
-      : '';
-    const message = typeof reason === 'string' && reason.trim()
-      ? `${reason.trim().replace(/[.!?]+$/, '')}.`
-      : '';
-
     if (field === 'aceptaPolitica' || field === 'acceptsPolicy') {
-      result.policyError = message || 'Debes aceptar la política de tratamiento de datos.';
+      result.policyError = 'Debes aceptar la política de tratamiento de datos.';
       return result;
     }
 
     const formField = serverFieldNames.get(field);
     if (formField) {
-      result.fieldErrors.set(formField, message || serverFieldFallbacks.get(formField));
+      result.fieldErrors.set(formField, serverFieldFallbacks.get(formField));
     }
     return result;
   }, { fieldErrors: new Map(), policyError: '' });

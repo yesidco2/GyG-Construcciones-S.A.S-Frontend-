@@ -80,20 +80,19 @@ export default function CaptchaWidget({ siteKey, action, resetKey, onToken, onEr
             'expired-callback': () => {
               if (!active) return;
               callbacksRef.current.onToken('');
-              callbacksRef.current.onError('La verificación CAPTCHA expiró. Complétala nuevamente.');
+              callbacksRef.current.onError('La verificación de seguridad venció. Complétala de nuevo.');
             },
             'timeout-callback': () => {
               if (!active) return;
               callbacksRef.current.onToken('');
-              const message = 'El desafío CAPTCHA tardó demasiado. Complétalo nuevamente.';
+              const message = 'La verificación de seguridad tardó demasiado. Inténtalo de nuevo.';
               setLoadError(message);
               callbacksRef.current.onError(message);
             },
-            'error-callback': (errorCode) => {
+            'error-callback': () => {
               if (!active) return;
               callbacksRef.current.onToken('');
-              const code = typeof errorCode === 'string' ? ` (código ${errorCode})` : '';
-              const message = `Turnstile no pudo completar la verificación${code}. Inténtalo nuevamente.`;
+              const message = 'No pudimos completar la verificación de seguridad. Inténtalo de nuevo.';
               setLoadError(message);
               callbacksRef.current.onError(message);
             },
@@ -112,7 +111,7 @@ export default function CaptchaWidget({ siteKey, action, resetKey, onToken, onEr
               online: navigator.onLine,
             });
           }
-          const message = 'No se pudo cargar el CAPTCHA. Verifica tu conexión e inténtalo de nuevo.';
+          const message = 'No pudimos cargar la verificación de seguridad. Inténtalo de nuevo.';
           setLoadError(message);
           callbacksRef.current.onError(message);
         });
@@ -162,20 +161,20 @@ export default function CaptchaWidget({ siteKey, action, resetKey, onToken, onEr
   }, [resetKey]);
 
   if (!siteKey) {
-    return <p role="alert" className="text-sm text-error">CAPTCHA no está configurado. Contacta al administrador.</p>;
+    return <p role="alert" className="text-sm text-error">La verificación de seguridad no está disponible en este momento. Inténtalo más tarde.</p>;
   }
 
   return (
     <div className="captcha-field">
       <p className="mb-2 text-sm font-medium text-secondary">Verificación de seguridad</p>
-      <div ref={containerRef} className="captcha-challenge mx-auto w-full min-w-0" aria-label="Desafío CAPTCHA" />
+      <div ref={containerRef} className="captcha-challenge mx-auto w-full min-w-0" aria-label="Verificación de seguridad" />
       {loadError && (
         <button
           type="button"
           className="mt-2 text-sm font-semibold text-industrial-orange underline"
           onClick={() => retryRef.current?.()}
         >
-          Reintentar CAPTCHA
+          Reintentar verificación
         </button>
       )}
     </div>
