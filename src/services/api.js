@@ -1,4 +1,5 @@
 import { auth } from './supabase';
+import { describeRequestError } from './requestErrors';
 
 const API_URL = import.meta.env.VITE_API_URL;
 const DEFAULT_TIMEOUT_MS = 15000;
@@ -25,7 +26,7 @@ async function redirectToLogin() {
 
 export async function apiFetch(path, options = {}) {
   if (!API_URL) {
-    throw new Error('VITE_API_URL no está configurada en el entorno.');
+    throw new Error('El servicio no está disponible en este momento. Inténtalo más tarde.');
   }
 
   const {
@@ -91,17 +92,16 @@ export async function apiFetch(path, options = {}) {
   }
 
   if (!response.ok) {
-    const error = new Error(
-      typeof responseData === 'string'
-        ? responseData
-        : responseData?.message || responseData?.mensaje || `Error ${response.status}`,
-    );
-    error.status = response.status;
-    error.code = typeof responseData === 'object' ? (responseData?.code ?? responseData?.codigo) : undefined;
-    error.responseBody = responseData;
-    error.retryAfter = response.status === 429
+    const status = response.status;
+    const retryAfter = status === 429
       ? retryAfterSeconds(response.headers.get('Retry-After'))
       : null;
+    const error = Object.assign(new Error(describeRequestError({ status, retryAfter })), {
+      status,
+      code: responseData?.code ?? responseData?.codigo,
+      responseBody: typeof responseData === 'object' ? responseData : null,
+      retryAfter,
+    });
 
     const needsLogin = response.status === 401 || (
       response.status === 403 && error.code === 'CAPTCHA_REQUIRED' && panelPathPattern.test(path)

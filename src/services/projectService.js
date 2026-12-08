@@ -1,4 +1,5 @@
 import { apiFetch } from './api';
+import { describeRequestError, UserInputError } from './requestErrors';
 import { PHOTO_TYPES, prepareWorkPhoto } from '../utils/preparePhoto';
 
 const PROJECTS_ENDPOINT = '/api/panel/obras';
@@ -67,34 +68,34 @@ export async function getProjectStatuses() {
 function validateProjectDates(start, end) {
   for (const date of [start, end]) {
     if (!date) continue;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error('Usa fechas en formato AAAA-MM-DD.');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new UserInputError('Usa fechas en formato AAAA-MM-DD.');
     const parsed = new Date(date + 'T00:00:00Z');
     if (!Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date || date.startsWith('0000')) {
-      throw new Error('Selecciona una fecha válida.');
+      throw new UserInputError('Selecciona una fecha válida.');
     }
   }
-  if (start && end && end < start) throw new Error('La fecha de fin no puede ser anterior a la fecha de inicio.');
+  if (start && end && end < start) throw new UserInputError('La fecha de fin no puede ser anterior a la fecha de inicio.');
 }
 
 export async function createProject(projectData) {
   validateProjectDates(projectData.startDate, projectData.estimatedEnd);
   const progress = Number(projectData.progress);
   if (!Number.isInteger(progress) || progress < 0 || progress > 100) {
-    throw new Error('El avance debe ser un número entero entre 0 y 100.');
+    throw new UserInputError('El avance debe ser un número entero entre 0 y 100.');
   }
   const name = projectData.name?.trim();
   const clientName = projectData.clientName?.trim();
-  if (!name || name.length > 255) throw new Error('Ingresa el nombre de la obra (máximo 255 caracteres).');
+  if (!name || name.length > 255) throw new UserInputError('Ingresa el nombre de la obra (máximo 255 caracteres).');
   if (!clientName || clientName.length > 255) {
-    throw new Error('Ingresa el nombre del cliente (máximo 255 caracteres).');
+    throw new UserInputError('Ingresa el nombre del cliente (máximo 255 caracteres).');
   }
   if (!Object.hasOwn(PROJECT_CATEGORIES, projectData.category)) {
-    throw new Error('Selecciona una categoría válida para la obra.');
+    throw new UserInputError('Selecciona una categoría válida para la obra.');
   }
   if (!PROJECT_STATUSES.includes(projectData.status)) {
-    throw new Error('Selecciona un estado válido para la obra.');
+    throw new UserInputError('Selecciona un estado válido para la obra.');
   }
-  if (projectData.description?.trim().length > 2000) throw new Error('La descripción admite hasta 2000 caracteres.');
+  if (projectData.description?.trim().length > 2000) throw new UserInputError('La descripción admite hasta 2000 caracteres.');
   const result = await apiFetch(PROJECTS_ENDPOINT, {
     method: 'POST',
     body: JSON.stringify({
@@ -121,22 +122,22 @@ export async function updateProject(project, projectData) {
   const payload = {};
   if (projectData.name !== undefined) {
     payload.nombre = projectData.name.trim();
-    if (!payload.nombre || payload.nombre.length > 255) throw new Error('El nombre admite entre 1 y 255 caracteres.');
+    if (!payload.nombre || payload.nombre.length > 255) throw new UserInputError('El nombre admite entre 1 y 255 caracteres.');
   }
   if (projectData.client !== undefined) {
     const client = projectData.client.trim();
-    if (!client || client.length > 255) throw new Error('Ingresa el nombre del cliente (máximo 255 caracteres).');
+    if (!client || client.length > 255) throw new UserInputError('Ingresa el nombre del cliente (máximo 255 caracteres).');
     payload.cliente = client;
   }
   if (projectData.clientId !== undefined) {
     if (!Number.isSafeInteger(projectData.clientId) || projectData.clientId <= 0) {
-      throw new Error('Selecciona un cliente válido.');
+      throw new UserInputError('Selecciona un cliente válido.');
     }
     payload.clienteId = projectData.clientId;
   }
   if (projectData.category !== undefined) {
     if (!Object.hasOwn(PROJECT_CATEGORIES, projectData.category)) {
-      throw new Error('Selecciona una categoría válida para la obra.');
+      throw new UserInputError('Selecciona una categoría válida para la obra.');
     }
     payload.categoria = projectData.category;
   }
@@ -144,19 +145,19 @@ export async function updateProject(project, projectData) {
   if (projectData.progress !== undefined) {
     const progress = Number(projectData.progress);
     if (!Number.isInteger(progress) || progress < 0 || progress > 100) {
-      throw new Error('El avance debe ser un número entero entre 0 y 100.');
+      throw new UserInputError('El avance debe ser un número entero entre 0 y 100.');
     }
     payload.progreso = progress;
   }
   if (projectData.description !== undefined) {
     payload.descripcion = projectData.description.trim();
-    if (payload.descripcion.length > 2000) throw new Error('La descripción admite hasta 2000 caracteres.');
+    if (payload.descripcion.length > 2000) throw new UserInputError('La descripción admite hasta 2000 caracteres.');
   }
   if (projectData.milestones !== undefined) {
-    if (projectData.milestones.length > 50) throw new Error('La obra admite hasta 50 hitos.');
+    if (projectData.milestones.length > 50) throw new UserInputError('La obra admite hasta 50 hitos.');
     payload.hitos = projectData.milestones.map((milestone) => {
       const name = milestone.nombre.trim();
-      if (!name) throw new Error('Ingresa el nombre de cada hito.');
+      if (!name) throw new UserInputError('Ingresa el nombre de cada hito.');
       return {
         nombre: name,
         descripcion: milestone.descripcion?.trim() || null,
@@ -178,7 +179,7 @@ export async function updateProject(project, projectData) {
 export async function updateProjectProgress(project, progress) {
   const value = Number(progress);
   if (!Number.isInteger(value) || value < 0 || value > 100) {
-    throw new Error('El avance debe ser un número entero entre 0 y 100.');
+    throw new UserInputError('El avance debe ser un número entero entre 0 y 100.');
   }
 
   const result = await apiFetch(`${PROJECTS_ENDPOINT}/${getProjectIdentifier(project)}/progreso`, {
@@ -197,20 +198,12 @@ export async function deleteProject(project) {
 export const PROJECT_PHOTO_TYPES = PHOTO_TYPES;
 
 export function describeProjectError(error, fallback) {
-  if (error.status === 401 || error.code === 'CAPTCHA_REQUIRED') return 'Tu sesión venció. Vuelve a iniciar sesión.';
-  if (error.status === 403) return 'Tu cuenta no tiene permiso para realizar esta acción.';
-  if (error.status === 404) return 'El recurso solicitado no existe o dejó de estar disponible.';
-  if (error.status === 413) return 'El archivo supera el tamaño permitido.';
-  if (error.status === 429) return error.retryAfter > 0
-    ? 'Demasiadas solicitudes. Espera ' + error.retryAfter + ' segundos.'
-    : 'Demasiadas solicitudes. Espera antes de volver a intentarlo.';
-  if (error.status === 400 || error.status === 409) return error.message;
-  if (error instanceof TypeError || error.name === 'TimeoutError') return 'No se pudo conectar con el servidor. Inténtalo de nuevo.';
-  return error.status ? fallback : error.message || fallback;
+  if (error?.code === 'CAPTCHA_REQUIRED') return 'Vuelve a iniciar sesión para continuar.';
+  return describeRequestError(error, fallback);
 }
 
 export async function uploadProjectPhotos(project, files) {
-  if (files.length > 20) throw new Error('Selecciona hasta 20 fotografías.');
+  if (files.length > 20) throw new UserInputError('Selecciona hasta 20 fotografías.');
   const failed = [];
   const path = PROJECTS_ENDPOINT + '/' + getProjectIdentifier(project) + '/fotos';
   for (const [index, file] of files.entries()) {

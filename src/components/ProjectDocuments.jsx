@@ -1,12 +1,13 @@
 import { useEffect, useId, useState } from 'react';
 import { apiFetch } from '../services/api';
 import { describeProjectError } from '../services/projectService';
+import { UserInputError } from '../services/requestErrors';
 
 export async function uploadDocuments(projectId, files) {
   const failures = [];
   for (const file of files) {
     try {
-      if (!file.size || file.size > 5 * 1024 * 1024) throw new Error('El PDF debe pesar hasta 5 MB.');
+      if (!file.size || file.size > 5 * 1024 * 1024) throw new UserInputError('El PDF debe pesar hasta 5 MB.');
       const body = new FormData();
       body.append('archivo', file);
       await apiFetch('/api/panel/obras/' + projectId + '/documentos', { method: 'POST', body, timeoutMs: 60000 });

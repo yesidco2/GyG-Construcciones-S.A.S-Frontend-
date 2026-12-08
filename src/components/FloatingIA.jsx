@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { apiFetch } from '../services/api';
+import { describeRequestError } from '../services/requestErrors';
 import { POLICY_URL } from '../config/privacy';
 
 // El backend admite hasta dos intentos de generación de 50 segundos.
@@ -64,7 +65,7 @@ export default function FloatingIA() {
       })
       .catch((error) => {
         if (active) setChatConfigError(true);
-        console.error('No se pudo consultar la configuración del asistente:', error);
+        if (import.meta.env.DEV) console.error('No se pudo consultar la configuración del asistente:', error);
       })
       .finally(() => {
         if (active) setChatConfigLoaded(true);
@@ -131,12 +132,10 @@ export default function FloatingIA() {
       setMessages(updated);
       saveHistory(updated);
     } catch (error) {
-      console.error('No se pudo obtener respuesta para la pregunta frecuente:', error);
+      if (import.meta.env.DEV) console.error('No se pudo obtener respuesta para la pregunta frecuente:', error);
       const botMessage = {
         type: 'bot',
-        text: error?.status
-          ? error.message
-          : 'No pude conectar con el asistente en este momento. Inténtalo de nuevo más tarde.',
+        text: describeRequestError(error, 'El asistente no pudo responder. Inténtalo más tarde.'),
       };
       const updated = [...nextMessages, botMessage];
       setMessages(updated);
@@ -180,12 +179,10 @@ export default function FloatingIA() {
       setMessages(updated);
       saveHistory(updated);
     } catch (error) {
-      console.error('No se pudo obtener respuesta del asistente:', error);
+      if (import.meta.env.DEV) console.error('No se pudo obtener respuesta del asistente:', error);
       const botMessage = {
         type: 'bot',
-        text: error?.status
-          ? error.message
-          : 'No pude conectar con el asistente en este momento. Inténtalo de nuevo más tarde.',
+        text: describeRequestError(error, 'El asistente no pudo responder. Inténtalo más tarde.'),
       };
       const updated = [...nextMessages, botMessage];
       setMessages(updated);
@@ -311,7 +308,7 @@ export default function FloatingIA() {
               {storageError && <p role="status" className="mb-2 text-sm text-error" aria-live="polite">{storageError}</p>}
               {chatConfigError && (
                 <p role="alert" className="mb-2 text-sm text-error">
-                  No se pudo cargar la configuración del asistente.{' '}
+                  El asistente no está disponible en este momento.{' '}
                   <button type="button" className="font-semibold underline" onClick={() => {
                     setChatConfigError(false);
                     setChatConfigLoaded(false);

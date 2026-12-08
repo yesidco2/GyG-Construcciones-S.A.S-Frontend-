@@ -16,6 +16,7 @@ import {
 } from '../../services/projectService';
 import ProjectDocuments, { DocumentInput, uploadDocuments } from '../ProjectDocuments';
 import { apiFetch } from '../../services/api';
+import { UserInputError } from '../../services/requestErrors';
 import ProfileEditor from './ProfileEditor';
 import AuthorizeAccessForm from './AuthorizeAccessForm';
 
@@ -345,14 +346,14 @@ export default function EngineerDashboard({ currentUser, onLogout }) {
     try {
       const { clientId, client, ...fields } = projectEdits;
       const clientName = client.trim();
-      if (!clientName || clientName.length > 255) throw new Error('Ingresa el nombre del cliente (máximo 255 caracteres).');
+      if (!clientName || clientName.length > 255) throw new UserInputError('Ingresa el nombre del cliente (máximo 255 caracteres).');
       const originalFields = new Map(Object.entries(editingProject));
       const changes = Object.fromEntries(
         Object.entries(fields).filter(([field, value]) => value !== undefined && value !== originalFields.get(field)),
       );
       if (clientName !== editingProject.client.trim()) changes.client = clientName;
       if (isAdmin && clientId != null && clientId !== editingProject.clientId) {
-        if (clientsLoading || clientsError || !projectClients.some((client) => client.id === clientId)) throw new Error('Selecciona un cliente registrado.');
+        if (clientsLoading || clientsError || !projectClients.some((client) => client.id === clientId)) throw new UserInputError('Selecciona un cliente registrado.');
         changes.clientId = clientId;
       }
       if (Object.keys(changes).length === 0) {

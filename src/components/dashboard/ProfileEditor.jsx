@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { apiFetch } from '../../services/api';
+import { UserInputError } from '../../services/requestErrors';
 import { prepareProfilePhoto } from '../../utils/preparePhoto';
 import { describeProjectError, PROJECT_PHOTO_TYPES } from '../../services/projectService';
 
@@ -17,7 +18,7 @@ export default function ProfileEditor({ name, avatar, onSaved }) {
     try {
       const body = new FormData();
       if (draft.trim() !== name) {
-        if (!draft.trim()) throw new Error('Ingresa tu nombre antes de guardar.');
+        if (!draft.trim()) throw new UserInputError('Ingresa tu nombre antes de guardar.');
         body.append('nombre', draft.trim());
       }
       if (photo) body.append('foto', await prepareProfilePhoto(photo), 'perfil.png');

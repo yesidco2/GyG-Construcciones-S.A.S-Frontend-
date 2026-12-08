@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import { apiFetch } from '../../services/api';
+import { describeRequestError } from '../../services/requestErrors';
 import { boton, campo, estados, Foto, json, normalizar, secundario, tarjeta } from '../InduccionUI';
 import EditorInduccion from './EditorInduccion';
 import HistoricoInducciones from './HistoricoInducciones';
@@ -38,7 +39,9 @@ export default function InduccionesObra({ obra }) {
         setAsignaciones(registros);
         setSeleccion((actual) => actual || registros[0]?.id || '');
       })
-      .catch((e) => { if (!controller.signal.aborted) setError(e.message); });
+      .catch((e) => {
+        if (!controller.signal.aborted) setError(describeRequestError(e, 'No pudimos cargar las inducciones. Inténtalo de nuevo.'));
+      });
     return () => controller.abort();
   }, [base, version]);
 
@@ -53,7 +56,7 @@ export default function InduccionesObra({ obra }) {
         const data = await apiFetch(url + '/trabajadores', { signal: controller.signal });
         if (!controller.signal.aborted) setCuadrilla(data);
       } catch (e) {
-        if (!controller.signal.aborted) setError(e.message);
+        if (!controller.signal.aborted) setError(describeRequestError(e, 'No pudimos cargar la lista de trabajadores.'));
       } finally {
         consultando = false;
       }
@@ -92,7 +95,7 @@ export default function InduccionesObra({ obra }) {
     try {
       await fn();
     } catch (e) {
-      setError(e.message);
+      setError(describeRequestError(e, 'No pudimos completar la acción en la inducción. Inténtalo de nuevo.'));
     } finally {
       setOcupado(false);
     }

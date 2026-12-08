@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetchProfile, subscribeAuth } from '../services/authService';
 import { isAuthConfigured } from '../services/supabase';
 
+const profileError = 'No pudimos verificar tu perfil. Vuelve a iniciar sesión.';
+
 export default function useAuth() {
   const requestIdRef = useRef(0);
   const [state, setState] = useState({
@@ -36,7 +38,7 @@ export default function useAuth() {
           loading: false,
           authUser,
           profile: null,
-          error: error?.message || 'No se pudo consultar el perfil en el servidor.',
+          error: profileError,
         });
       }
       throw error;
@@ -54,7 +56,7 @@ export default function useAuth() {
             loading: false,
             authUser: null,
             profile: null,
-            error: isAuthConfigured ? '' : 'Supabase Auth no está configurado.',
+            error: isAuthConfigured ? '' : 'El inicio de sesión no está disponible en este momento.',
           });
         }
         return;
@@ -69,13 +71,13 @@ export default function useAuth() {
         if (active && requestIdRef.current === currentRequestId) {
           setState({ loading: false, authUser, profile, error: '' });
         }
-      } catch (error) {
+      } catch {
         if (active && requestIdRef.current === currentRequestId) {
           setState({
             loading: false,
             authUser,
             profile: null,
-            error: error?.message || 'No se pudo consultar el perfil en el servidor.',
+            error: profileError,
           });
         }
       }

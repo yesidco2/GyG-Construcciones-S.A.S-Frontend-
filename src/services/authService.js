@@ -78,27 +78,15 @@ export async function fetchProfile() {
 const messages = new Map([
   ['invalid_credentials', 'El correo o la contraseña no son correctos.'],
   ['email_not_confirmed', 'Verifica tu correo antes de iniciar sesión.'],
-  ['user_banned', 'Esta cuenta está deshabilitada. Contacta al administrador.'],
   ['weak_password', 'La contraseña no cumple los requisitos de seguridad.'],
 ]);
 
-export function friendlyAuthError(error) {
+export function friendlyAuthError(error, fallback = 'No se pudo iniciar sesión. Inténtalo de nuevo.') {
   if (error?.status === 429) return 'Demasiados intentos. Espera antes de volver a intentarlo.';
-  if (error?.code === 'CAPTCHA_REQUIRED' || error?.code?.startsWith('CAPTCHA_')) {
-    return 'Completa un nuevo desafío CAPTCHA e inténtalo de nuevo.';
+  if (error?.authStage === 'captcha' || (typeof error?.code === 'string' && error.code.startsWith('CAPTCHA_'))) {
+    return error?.status >= 500
+      ? 'La verificación de seguridad no está disponible en este momento. Inténtalo más tarde.'
+      : 'No pudimos completar la verificación de seguridad. Inténtalo de nuevo.';
   }
-  const message = messages.get(error?.code);
-  if (message) return message;
-  if (error?.authStage === 'captcha') {
-    return error?.status === 503
-      ? 'El servidor no pudo contactar el servicio CAPTCHA. Inténtalo de nuevo en un momento.'
-      : 'No se pudo verificar el CAPTCHA con la API. Recarga el portal e inténtalo de nuevo.';
-  }
-  if (error?.authStage === 'supabase') {
-    return 'Supabase no pudo iniciar la sesión. Inténtalo de nuevo en un momento.';
-  }
-  if (error?.authStage === 'session') {
-    return 'Supabase aceptó el ingreso, pero la API no pudo activar la sesión del portal.';
-  }
-  return 'No se pudo completar la autenticación. Inténtalo de nuevo.';
+  return messages.get(error?.code) ?? fallback;
 }

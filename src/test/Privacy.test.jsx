@@ -157,7 +157,7 @@ describe('Contact privacy consent', () => {
       responseBody: {
         code: 'VALIDATION_ERROR',
         message: 'Solicitud inválida',
-        camposInvalidos: [{ campo: 'telefono', motivo: 'formato inválido' }],
+        camposInvalidos: [{ campo: 'telefono', motivo: 'Detalle interno de validación' }],
       },
     });
     apiFetch.mockRejectedValueOnce(error);
@@ -167,7 +167,8 @@ describe('Contact privacy consent', () => {
     await user.click(screen.getByRole('button', { name: 'Enviar Solicitud' }));
 
     const phone = screen.getByLabelText('Teléfono');
-    expect(await screen.findByText('formato inválido.')).toBeInTheDocument();
+    expect(await screen.findByText('Ingresa un teléfono válido.')).toBeInTheDocument();
+    expect(screen.queryByText('Detalle interno de validación')).not.toBeInTheDocument();
     expect(phone).toHaveAttribute('aria-invalid', 'true');
     expect(phone).toHaveAttribute('aria-describedby', 'contact-phone-error');
     await waitFor(() => expect(screen.getByTestId('contact-captcha')).toHaveTextContent('Complete CAPTCHA 1'));
@@ -288,7 +289,7 @@ describe('Chat privacy notice', () => {
     apiFetch.mockImplementation((path) => (
       path === '/api/chat/config'
         ? Promise.resolve({ proveedorExternoActivo: false, versionPolitica: '1.0' })
-        : Promise.reject(new Error('Network unavailable'))
+        : Promise.reject(Object.assign(new Error('Detalle interno del asistente'), { status: 502 }))
     ));
     render(<FloatingIA />);
     await user.click(screen.getByRole('button', { name: 'Abrir asistente IA' }));
@@ -299,8 +300,9 @@ describe('Chat privacy notice', () => {
     await user.click(sendButton);
 
     expect(await screen.findByText(
-      'No pude conectar con el asistente en este momento. Inténtalo de nuevo más tarde.',
+      'El asistente no pudo responder. Inténtalo más tarde.',
     )).toBeInTheDocument();
+    expect(screen.queryByText('Detalle interno del asistente')).not.toBeInTheDocument();
     consoleError.mockRestore();
   });
 
@@ -313,7 +315,7 @@ describe('Chat privacy notice', () => {
 
     await user.type(screen.getByLabelText('Mensaje para el asistente'), 'Consulta SST');
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'No se pudo cargar la configuración del asistente.',
+      'El asistente no está disponible en este momento.',
     );
     expect(screen.getByRole('button', { name: 'Enviar' })).toBeDisabled();
     expect(apiFetch).toHaveBeenCalledTimes(1);

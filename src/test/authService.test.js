@@ -1,5 +1,5 @@
 ﻿import { beforeEach, expect, it, vi } from 'vitest';
-import { loginWithEmail, sendVerificationEmail } from '../services/authService';
+import { friendlyAuthError, loginWithEmail, sendVerificationEmail } from '../services/authService';
 
 const mocks = vi.hoisted(() => ({
   apiFetch: vi.fn(),
@@ -41,4 +41,13 @@ it('resends the Supabase signup email', async () => {
   mocks.resend.mockResolvedValue({ error: null });
   await sendVerificationEmail('a@example.com');
   expect(mocks.resend).toHaveBeenCalledWith({ type: 'signup', email: 'a@example.com' });
+});
+
+it.each([
+  ['captcha', 400, 'No pudimos completar la verificación de seguridad. Inténtalo de nuevo.'],
+  ['captcha', 503, 'La verificación de seguridad no está disponible en este momento. Inténtalo más tarde.'],
+  ['session', 503, 'No se pudo iniciar sesión. Inténtalo de nuevo.'],
+])('shows safe copy for a %s failure with status %s', (authStage, status, message) => {
+  const error = Object.assign(new Error('Internal authentication diagnostic'), { authStage, status });
+  expect(friendlyAuthError(error)).toBe(message);
 });
